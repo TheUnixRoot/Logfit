@@ -229,7 +229,8 @@
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.parentElement.clientWidth || 860;
-    const h = 230;
+    const isMobile = w < 640;
+    const h = isMobile ? 412 : 242;
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
@@ -242,96 +243,149 @@
 
     ctx.fillStyle = c.bg;
     ctx.fillRect(0, 0, w, h);
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
 
-    // Left: 8 Logical CPU Threads (i7-7700HQ 4C/8T)
-    const pad = 18;
-    const colW = Math.min(360, (w - pad * 3) * 0.46);
-    ctx.fillStyle = c.muted;
-    ctx.font = "600 11px 'IBM Plex Mono', monospace";
-    ctx.fillText("CPU WORKERS (4 PHYSICAL / 8 HT THREADS)", pad, 24);
+    function drawCpuBlock(x0, y0, blockW) {
+      ctx.fillStyle = c.muted;
+      ctx.font = "600 11px 'IBM Plex Mono', monospace";
+      ctx.fillText("CPU WORKERS (4C / 8T HT)", x0, y0 + 12);
 
-    for (let i = 0; i < 8; i++) {
-      const y = 38 + i * 22;
-      ctx.fillStyle = c.ink;
-      ctx.font = "500 11px 'IBM Plex Mono', monospace";
-      ctx.fillText(`T${i}`, pad, y + 11);
+      for (let i = 0; i < 8; i++) {
+        const y = y0 + 24 + i * 22;
+        ctx.fillStyle = c.ink;
+        ctx.font = "500 11px 'IBM Plex Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(`T${i}`, x0, y + 11);
 
-      const barX = pad + 26;
-      const barW = colW - 34;
-      ctx.fillStyle = c.surface;
-      ctx.strokeStyle = c.border;
-      ctx.fillRect(barX, y, barW, 14);
-      ctx.strokeRect(barX, y, barW, 14);
+        const barX = x0 + 26;
+        const barW = Math.max(80, blockW - 28);
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(barX, y, barW, 14);
+        ctx.strokeRect(barX, y, barW, 14);
 
-      const pulse = 0.06 * Math.sin(studioTick * 3.2 + i * 0.8);
-      const fillRatio = Math.max(0.08, Math.min(1, st.cpuLoad[i] + pulse));
-      const isPollingThread = st.polling && i === 7;
-      ctx.fillStyle = isPollingThread ? c.warn : c.accent;
-      ctx.fillRect(barX + 1, y + 1, (barW - 2) * fillRatio, 12);
+        const pulse = 0.05 * Math.sin(studioTick * 3.2 + i * 0.8);
+        const fillRatio = Math.max(0.08, Math.min(1, st.cpuLoad[i] + pulse));
+        const isPollingThread = st.polling && i === 7;
+        ctx.fillStyle = isPollingThread ? c.warn : c.accent;
+        ctx.fillRect(barX + 1, y + 1, (barW - 2) * fillRatio, 12);
 
-      if (isPollingThread) {
-        ctx.fillStyle = c.warn;
-        ctx.font = "600 10px 'IBM Plex Mono', monospace";
-        ctx.fillText("SPIN POLL!", barX + barW - 68, y + 11);
+        if (isPollingThread) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "600 10px 'IBM Plex Mono', monospace";
+          ctx.textAlign = "right";
+          ctx.fillText("SPIN POLL!", barX + barW - 6, y + 10.5);
+          ctx.textAlign = "left";
+        }
       }
     }
 
-    // Center Arrow / Token Router
-    const midX = pad + colW + 18;
-    const rightX = w - colW - pad;
-    if (rightX > midX + 50) {
-      const cy = 118;
+    function drawGpuBlock(x0, y0, blockW) {
+      ctx.fillStyle = c.muted;
+      ctx.font = "600 11px 'IBM Plex Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("INTEL HD 630 (24 EUs · USM / OCL)", x0, y0 + 12);
+
+      const cols = 6;
+      const rows = 4;
+      const gap = isMobile ? 5 : 6;
+      const cellW = Math.floor((blockW - (cols - 1) * gap) / cols);
+      const cellH = isMobile ? 30 : 35;
+      const activeEUs = Math.round(st.gpuRatio * 24);
+
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          const idx = r * cols + col;
+          const x = x0 + col * (cellW + gap);
+          const y = y0 + 24 + r * (cellH + gap);
+          const active = idx < activeEUs;
+
+          ctx.fillStyle = active ? (st.polling ? c.warn : c.ok) : c.surface;
+          ctx.globalAlpha = active ? 0.82 + 0.14 * Math.sin(studioTick * 3 + idx) : 1;
+          ctx.fillRect(x, y, cellW, cellH);
+          ctx.globalAlpha = 1;
+
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x, y, cellW, cellH);
+
+          ctx.fillStyle = active ? "#ffffff" : c.muted;
+          ctx.font = `600 ${cellW < 42 ? 9 : 10}px 'IBM Plex Mono', monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`EU${idx + 1}`, x + cellW / 2, y + cellH / 2 + 0.5);
+        }
+      }
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    if (isMobile) {
+      const pad = 14;
+      const blockW = w - pad * 2;
+      drawCpuBlock(pad, 12, blockW);
+
+      // Middle connector row
+      const midY = 224;
       ctx.strokeStyle = st.polling ? c.warn : c.accent;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(midX, cy);
-      ctx.lineTo(rightX - 16, cy);
+      ctx.moveTo(pad, midY);
+      ctx.lineTo(w - pad, midY);
       ctx.stroke();
 
       const t = (studioTick * 0.65) % 1;
-      const dotX = midX + t * (rightX - 16 - midX);
+      const dotX = pad + 8 + t * (blockW - 16);
+      ctx.fillStyle = st.polling ? c.warn : c.ok;
+      ctx.beginPath();
+      ctx.arc(dotX, midY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(w / 2 - 58, midY - 10, 116, 20);
+      ctx.fillStyle = c.muted;
+      ctx.font = "600 10px 'IBM Plex Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("LogFit Token", w / 2, midY);
+      ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left";
+
+      drawGpuBlock(pad, 242, blockW);
+    } else {
+      const pad = 18;
+      const gapCenter = 96;
+      const colW = Math.floor((w - pad * 2 - gapCenter) / 2);
+      const rightX = w - pad - colW;
+      drawCpuBlock(pad, 14, colW);
+      drawGpuBlock(rightX, 14, colW);
+
+      // Center connector between columns
+      const xStart = pad + colW + 10;
+      const xEnd = rightX - 10;
+      const cy = 124;
+      ctx.strokeStyle = st.polling ? c.warn : c.accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(xStart, cy);
+      ctx.lineTo(xEnd, cy);
+      ctx.stroke();
+
+      const t = (studioTick * 0.65) % 1;
+      const dotX = xStart + t * (xEnd - xStart);
       ctx.fillStyle = st.polling ? c.warn : c.ok;
       ctx.beginPath();
       ctx.arc(dotX, cy, 4.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = c.muted;
-      ctx.font = "500 10px 'IBM Plex Mono', monospace";
+      ctx.font = "600 10px 'IBM Plex Mono', monospace";
       ctx.textAlign = "center";
-      ctx.fillText("LogFit Token", (midX + rightX - 16) / 2, cy - 12);
+      ctx.fillText("LogFit", (xStart + xEnd) / 2, cy - 20);
+      ctx.fillText("Token", (xStart + xEnd) / 2, cy - 9);
       ctx.textAlign = "left";
-    }
-
-    // Right: Integrated GPU (HD Graphics 630 — 24 EUs)
-    ctx.fillStyle = c.muted;
-    ctx.font = "600 11px 'IBM Plex Mono', monospace";
-    ctx.fillText("INTEL HD 630 (24 EUs · USM / OPENCL)", rightX, 24);
-
-    const cols = 6;
-    const rows = 4;
-    const cellW = Math.floor((colW - (cols - 1) * 6) / cols);
-    const cellH = 34;
-    const activeEUs = Math.round(st.gpuRatio * 24);
-
-    for (let r = 0; r < rows; r++) {
-      for (let col = 0; col < cols; col++) {
-        const idx = r * cols + col;
-        const x = rightX + col * (cellW + 6);
-        const y = 38 + r * (cellH + 8);
-        const active = idx < activeEUs;
-        ctx.fillStyle = active
-          ? (st.polling ? c.warn : c.ok)
-          : c.surface;
-        ctx.globalAlpha = active ? (0.78 + 0.18 * Math.sin(studioTick * 3 + idx)) : 1;
-        ctx.fillRect(x, y, cellW, cellH);
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = c.border;
-        ctx.strokeRect(x, y, cellW, cellH);
-
-        ctx.fillStyle = active ? "#ffffff" : c.muted;
-        ctx.font = "500 10px 'IBM Plex Mono', monospace";
-        ctx.fillText(`EU${idx + 1}`, x + 6, y + 20);
-      }
     }
   }
 
@@ -370,6 +424,7 @@
       });
     }
     updateStudioUI();
+    window.addEventListener("resize", drawStudio);
     requestAnimationFrame(stepStudio);
   }
 
