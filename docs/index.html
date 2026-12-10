@@ -1,226 +1,297 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Juan Pedro Domínguez Berdún — Systems Engineering Portfolio &amp; Heterogeneous Runtime</title>
-  <meta name="description" content="Systems Engineering Portfolio of Juan Pedro Domínguez Berdún: heterogeneous CPU+GPU parallel loop scheduling with Intel oneAPI, SYCL/DPC++, oneTBB Flow Graph, OpenCL, and LogFit." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juan Pedro Domínguez Berdún — LogFit Heterogeneous Runtime &amp; Systems Portfolio</title>
+  <meta name="description" content="Systems Engineering Portfolio &amp; Thesis Monograph: Heterogeneous CPU+GPU parallel_for template using Intel oneAPI, SYCL/DPC++, oneTBB Flow Graph, OpenCL, and LogFit.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d3b8b'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='%23f7f5f0'%3EJP%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("portfolio-theme"); } catch (e) {}
+      var theme = saved === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-  <!-- TOP NAVIGATION -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark">JP</div>
-        <div>
-          <div class="brand-title">Juan Pedro Domínguez Berdún</div>
-          <div class="brand-sub">Systems Software Engineer · C++17 / oneAPI / oneTBB / GPU Compute</div>
-        </div>
+  <div class="page-shell">
+    <nav class="top-nav" aria-label="Primary">
+      <div class="nav-links" role="tablist" aria-label="LogFit Monograph Tabs">
+        <button type="button" class="nav-link active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" data-tab="architecture">Architecture &amp; Code</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" data-tab="benchmarks">Benchmarks</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" data-tab="memoria">Memoria <span class="nav-badge">ES</span></button>
       </div>
-
-      <nav class="tab-nav" role="tablist" aria-label="Portfolio sections">
-        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">
-          Overview
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="architecture">
-          Architecture &amp; Code
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="benchmarks">
-          Benchmarks &amp; Root-Cause
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="memoria">
-          Memoria <span class="tab-badge">ES · PDF/HTML/MD</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-
-    <!-- =================================================================== -->
-    <!-- TAB 1: OVERVIEW (SYSTEMS ENGINEERING PORTFOLIO)                     -->
-    <!-- =================================================================== -->
-    <section id="tab-overview" class="tab-panel active" role="tabpanel">
-      <div class="hero">
-        <div class="eyebrow">SYSTEMS &amp; HETEROGENEOUS COMPUTING PORTFOLIO · LOGFIT MONOGRAPH</div>
-        <h1>Zero-Cost C++ Abstractions &amp; Dynamic CPU+GPU Scheduling in Intel oneAPI</h1>
-        <p class="hero-lead">
-          I design low-overhead runtime schedulers, modern C++ template interfaces, and hardware-aware parallel execution pipelines across multi-core CPUs and integrated GPUs. This portfolio centers on my Computer Engineering thesis at the University of Málaga's <em>Parallel Programming Models and Compilers</em> group—re-architecting the <strong>LogFit</strong> adaptive heterogeneous <code>parallel_for</code> template across <strong>oneTBB Flow Graph (<code>opencl_node</code>)</strong> and <strong>Intel oneAPI (SYCL / DPC++ Unified Shared Memory)</strong>.
-        </p>
-        <div class="hero-actions">
-          <button class="btn btn-primary" data-tab-target="architecture">Explore Architecture &amp; C++ Snippets →</button>
-          <button class="btn" data-tab-target="benchmarks">Inspect Benchmarks &amp; Oversubscription Fix</button>
-          <button class="btn" data-tab-target="memoria">Read Full Thesis (Memoria Tab)</button>
-          <a class="btn" href="https://github.com/TheUnixRoot/logfit" target="_blank" rel="noopener">GitHub Repository ↗</a>
-        </div>
+      <div class="nav-actions">
+        <a class="nav-link" href="https://theunixroot.github.io/portfolio/" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle color theme">Dark</button>
+        <a class="btn-pdf" href="memoria/memoria.pdf" download>Memoria.pdf ↓</a>
       </div>
+    </nav>
 
-      <!-- KPI ROW -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Peak Heterogeneous Speedup</div>
-          <div class="kpi-value accent">8.02×</div>
-          <div class="kpi-sub"><code>1,616.21 ms</code> on GPU + 8 CPU threads (<code>OneApiScheduler</code>) vs <code>12,962.7 ms</code> 1-core baseline on 100k-body Barnes-Hut.</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Halstead Programming Effort</div>
-          <div class="kpi-value emerald">-43.9%</div>
-          <div class="kpi-sub">User effort reduced from <code>5,704,702</code> (original Pipeline) to <code>3,201,406</code> (<code>oneAPI Graph</code>) measured with C3MS.</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Cyclomatic Complexity</div>
-          <div class="kpi-value violet">-51.3%</div>
-          <div class="kpi-sub">Branching complexity cut from <code>117</code> to <code>57</code> (<code>oneAPI Graph</code>) &amp; <code>56</code> (<code>oneAPI Pipeline</code>) via single-source SYCL USM.</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Library Maintenance Effort</div>
-          <div class="kpi-value amber">-61.4%</div>
-          <div class="kpi-sub">Core runtime C3MS effort lowered from <code>10,948,225</code> (<code>262</code> CC) to <code>4,225,463</code> (<code>162</code> CC) across 4 unified schedulers.</div>
-        </div>
-      </div>
+    <main class="doc-sheet">
 
-      <!-- SYSTEMS COMPETENCIES -->
-      <div class="section-header">
-        <h2>Systems Engineering Core Competencies</h2>
-        <p>Verified directly in the <code>lib/</code> runtime and <code>oneTBB2020/</code> benchmark suite</p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Modern C++11/17 &amp; Compile-Time Metaprogramming</h3>
-          <p>
-            Eliminated runtime dispatch errors and OpenCL boilerplate by enforcing interface contracts (<code>IGraphBody</code>, <code>IOneApiBody</code>) at compile time using <code>std::enable_if</code> SFINAE factories and recursive variadic template tuple unrolling.
+      <!-- =================================================================== -->
+      <!-- TAB 1: OVERVIEW                                                     -->
+      <!-- =================================================================== -->
+      <section id="tab-overview" class="tab-panel active" role="tabpanel">
+        <header class="doc-header hero">
+          <p class="eyebrow">SYSTEMS SOFTWARE ENGINEERING · HETEROGENEOUS C++ RUNTIME</p>
+          <h1>LogFit: Heterogeneous <code>parallel_for</code> in Intel oneAPI</h1>
+          <p class="subtitle">Juan Pedro Domínguez Berdún · Systems, Runtime Schedulers &amp; GPU/CPU Compute</p>
+          <p class="meta">
+            Málaga, Spain ·
+            University of Málaga (Dept. of Computer Architecture) ·
+            <a href="https://theunixroot.github.io/portfolio/" target="_blank" rel="noopener noreferrer">Main Portfolio</a> ·
+            <a href="https://github.com/TheUnixRoot/Logfit" target="_blank" rel="noopener noreferrer">GitHub Repo</a> ·
+            <a href="https://www.linkedin.com/in/juanpedomber" target="_blank" rel="noopener noreferrer">LinkedIn</a> ·
+            <a href="mailto:juanpe.domber@gmail.com">juanpe.domber@gmail.com</a>
           </p>
-          <div class="tag-row">
-            <span class="tag">C++11 / C++14 / C++17</span>
-            <span class="tag">SFINAE / type_traits</span>
-            <span class="tag">Variadic Templates</span>
-            <span class="tag">RAII / Factory Pattern</span>
-          </div>
-        </div>
 
-        <div class="card">
-          <h3>Heterogeneous Runtime &amp; Scheduler Design</h3>
-          <p>
-            Decoupled scheduling topology (<code>IScheduler</code>) from dynamic workload partitioning (<code>IEngine</code>), supporting four interchangeable runtimes: <code>GraphScheduler</code>, <code>OneApiScheduler</code>, <code>OnePipelineScheduler</code>, and <code>PipelineScheduler</code>.
+          <p class="hero-summary">
+            Re-architecting the <strong>LogFit</strong> dynamic heterogeneous loop scheduler across multi-core CPUs and integrated GPUs.
+            This systems monograph bridges low-level C++17 template metaprogramming (<strong>SFINAE</strong> factories, variadic tuple unrolling, <strong>oneTBB</strong> Flow Graph &amp; Pipeline) with single-source <strong>Intel oneAPI / SYCL Unified Shared Memory</strong>—cutting user Halstead effort by <strong>43.9%</strong> while isolating an OS thread oversubscription bottleneck in <code>opencl_node</code>.
           </p>
-          <div class="tag-row">
-            <span class="tag">Intel oneTBB</span>
-            <span class="tag">Flow Graph</span>
-            <span class="tag">Work-Stealing</span>
-            <span class="tag">TBB Pipeline</span>
-          </div>
-        </div>
 
-        <div class="card">
-          <h3>GPU Compute, SYCL/DPC++ &amp; Memory Models</h3>
-          <p>
-            Migrated heterogeneous kernels from dual-source OpenCL 2.0 (<code>cl::Buffer</code>, <code>NDRange</code>, external <code>.cl</code> files) to single-source SYCL/DPC++ using Unified Shared Memory (<code>sycl::malloc_shared</code>) with zero host/device struct duplication.
-          </p>
-          <div class="tag-row">
-            <span class="tag">Intel oneAPI / DPC++</span>
-            <span class="tag">SYCL USM</span>
-            <span class="tag">OpenCL 2.0</span>
-            <span class="tag">opencl_node</span>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Performance Profiling &amp; Concurrency Diagnostics</h3>
-          <p>
-            Benchmarked irregular gravitational N-body workloads (Barnes-Hut, 100k bodies) using <code>tbb::tick_count</code>, isolated a Hyper-Threading oversubscription bottleneck caused by active polling in <code>opencl_node</code>, and quantified code complexity via C3MS.
-          </p>
-          <div class="tag-row">
-            <span class="tag">Barnes-Hut N-Body</span>
-            <span class="tag">Oversubscription Analysis</span>
-            <span class="tag">C3MS (Halstead / McCabe)</span>
-            <span class="tag">CMake / Linux x86_64</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ACADEMIC & ARTIFACT SUMMARY -->
-      <div class="section-header">
-        <h2>Academic Lineage &amp; Deliverable Formats</h2>
-        <p>University of Málaga · Department of Computer Architecture (2021)</p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Thesis Context &amp; Research Group</h3>
-          <p>
-            <strong>Title:</strong> <em>Intel oneAPI implementation of a heterogeneous <code>parallel_for</code> template</em> (<em>Plantilla <code>parallel_for</code> heterogénea implementada en Intel oneAPI</em>).<br/>
-            <strong>Author:</strong> Juan Pedro Domínguez Berdún · <strong>Advisor:</strong> Prof. Rafael Asenjo Plaza.<br/>
-            <strong>Institution:</strong> E.T.S. de Ingeniería Informática, Universidad de Málaga — <em>Parallel Programming Models and Compilers</em> research group.
-          </p>
-          <div class="tag-row">
-            <span class="tag">GitHub: @TheUnixRoot</span>
-            <span class="tag">Málaga, Spain</span>
-            <span class="tag">B.Sc. Computer Engineering</span>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Memoria Formats (Typst Pipeline)</h3>
-          <p>
-            The complete original thesis has been authored in <strong>Typst</strong> and compiled reproducibly into <strong>HTML</strong>, <strong>GitHub-Flavored Markdown</strong>, and <strong>PDF</strong>.
-          </p>
-          <div class="hero-actions" style="margin-top: 0.9rem;">
-            <button class="btn btn-primary" data-tab-target="memoria">Open Memoria Tab</button>
-            <a class="btn" href="memoria/memoria.html" target="_blank">Standalone HTML ↗</a>
-            <a class="btn" href="memoria/memoria.md" target="_blank">Markdown (.md) ↗</a>
-            <a class="btn" href="memoria/memoria.pdf" target="_blank">PDF (.pdf) ↗</a>
-            <a class="btn" href="memoria/memoria.typ" target="_blank">Typst (.typ) ↗</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 2: ARCHITECTURE & CODE DEEP DIVE                                -->
-    <!-- =================================================================== -->
-    <section id="tab-architecture" class="tab-panel" role="tabpanel">
-      <div class="section-header">
-        <h2>Thesis Architecture Explained with Production C++ Snippets</h2>
-        <p>Every snippet below is taken directly from <code>lib/</code> and <code>oneTBB2020/</code></p>
-      </div>
-
-      <!-- MODULE 1: LOGFIT ENGINE -->
-      <article class="module-card">
-        <div class="module-head">
-          <span class="module-num">01 · DYNAMIC PARTITIONING ENGINE</span>
-          <span class="file-pill">lib/include/engine/LogFitEngine.h · LogFitEngine.cpp</span>
-        </div>
-        <h3>LogFit: Logarithmic Throughput Fitting for Irregular CPU+GPU Loops</h3>
-        <p>
-          Irregular workloads like <strong>Barnes-Hut</strong> vary wildly in per-iteration cost depending on spatial particle density, making static 50/50 CPU/GPU splits suboptimal. <code>LogFitEngine</code> implements a 3-stage adaptive state machine that discovers the GPU's optimal chunk size at runtime without prior profiling:
-        </p>
-        <div class="split-grid">
-          <div>
-            <ul>
-              <li><strong>Stage 1 — <code>EXPLORATION</code>:</strong> Doubles GPU chunk size (<code>nextGPUChk *= 2</code>) while skipping the first cold Host-to-Device transfer sample (<code>#define H2D</code>). Once the throughput slope drops below <code>GPUSLOPE (0.005)</code>, it enters <code>ELBOW</code> to re-verify 3 points before locking in.</li>
-              <li><strong>Stage 2 — <code>STABLE</code>:</strong> Fits a logarithmic model <code>f(x) = a·ln(x) + b</code> across 4 sampled points and computes the next GPU chunk via a reference tangent slope (<code>a / ref</code>). Includes second-chance hysteresis (<code>LogFitTHProfit = 0.9</code>) so transient OS jitter does not thrash chunk sizing.</li>
-              <li><strong>Stage 3 — Final Tail:</strong> When remaining iterations fall below <code>CHKTHRESHOLD (0.10)</code>, allocates the tail to whichever processor minimizes total completion time.</li>
-            </ul>
-            <div class="diagram-box" style="margin-top: 1rem;">
-              <img src="assets/diagrams/logfit-phases.svg" alt="LogFit State Machine and Logarithmic Fitting Curve" />
-              <div class="diagram-caption">LogFit state transitions (Exploration → Elbow → Stable → Final) and logarithmic throughput curve.</div>
+          <div class="kpi-bar" aria-label="Verified Engineering Proof Points">
+            <div class="kpi-item">
+              <span class="kpi-value">8.02×</span>
+              <span class="kpi-label"><code>1,616.21 ms</code> heterogeneous speedup vs 1-core baseline</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value">-43.9%</span>
+              <span class="kpi-label">Halstead programming effort (C3MS: <code>3.20M</code> vs <code>5.70M</code>)</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value">-51.3%</span>
+              <span class="kpi-label">Cyclomatic complexity (<code>57</code> vs <code>117</code> user branches)</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value">4 Backends</span>
+              <span class="kpi-label">Unified under compile-time <code>SchedulerFactory</code></span>
             </div>
           </div>
 
-          <div class="code-panel">
-            <div class="code-panel-bar"><span>lib/include/engine/LogFitEngine.h</span><span>C++11</span></div>
-<pre><span class="kw">#define</span> H2D          <span class="cm">// Skip 1st sample to isolate cold H2D transfer cost</span>
-<span class="kw">#define</span> SLOPE        <span class="cm">// Stop exploration via slope between last two points</span>
-<span class="kw">#define</span> SECONDCHANCE <span class="cm">// Allow 1 retry if GPU throughput dips (&lt; 0.9x)</span>
+          <div class="cta-row">
+            <button type="button" class="btn-primary" data-tab-target="architecture">Explore Architecture &amp; C++ Snippets</button>
+            <button type="button" class="btn-secondary" data-tab-target="benchmarks">Benchmarks &amp; Root-Cause</button>
+            <button type="button" class="btn-ghost" data-tab-target="memoria">Read Full Memoria (ES) →</button>
+          </div>
+        </header>
 
-<span class="kw">#define</span> CHKTHRESHOLD <span class="nu">0.10</span>
-<span class="kw">#define</span> GPUSLOPE     <span class="nu">0.005</span>
+        <!-- CORE DOCUMENTS (3-card grid matching portfolio) -->
+        <section class="editorial-section" aria-labelledby="thesis-docs-heading">
+          <div class="section-head">
+            <h2 id="thesis-docs-heading">Thesis Artifacts &amp; Reproducible Exports</h2>
+            <span class="section-note">Typst 0.15 source → HTML · Markdown · PDF</span>
+          </div>
+          <div class="doc-grid">
+            <article class="doc-card">
+              <div class="doc-card-body">
+                <span class="doc-index">01 / MEMORIA HTML</span>
+                <h3 class="card-title">Interactive Thesis Tab</h3>
+                <p class="card-desc">Complete Bachelor's Thesis compiled from Typst to semantic HTML with chapter jump links and theme sync.</p>
+              </div>
+              <div class="doc-card-actions">
+                <a href="#" data-tab-target="memoria">Open Memoria Tab →</a>
+                <a class="doc-link-pdf" href="memoria/memoria.html" target="_blank">HTML ↗</a>
+              </div>
+            </article>
+
+            <article class="doc-card">
+              <div class="doc-card-body">
+                <span class="doc-index">02 / TYPST &amp; PDF</span>
+                <h3 class="card-title">Typeset Source &amp; PDF</h3>
+                <p class="card-desc">Single-source <code>memoria.typ</code> producing both dual-column/A4 PDF and standalone HTML via <code>target()</code> rules.</p>
+              </div>
+              <div class="doc-card-actions">
+                <a href="memoria/memoria.typ" target="_blank">View memoria.typ ↗</a>
+                <a class="doc-link-pdf" href="memoria/memoria.pdf" download>PDF ↓</a>
+              </div>
+            </article>
+
+            <article class="doc-card">
+              <div class="doc-card-body">
+                <span class="doc-index">03 / MARKDOWN</span>
+                <h3 class="card-title">GitHub-Flavored Markdown</h3>
+                <p class="card-desc">Clean <code>memoria.md</code> export generated by <code>scripts/export_memoria.py</code> alongside the executive <code>README.md</code>.</p>
+              </div>
+              <div class="doc-card-actions">
+                <a href="memoria/memoria.md" target="_blank">Read memoria.md ↗</a>
+                <a class="doc-link-pdf" href="https://github.com/TheUnixRoot/Logfit/blob/feat/thesis-portfolio-pages/README.md" target="_blank" rel="noopener noreferrer">README ↗</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- INTERACTIVE STUDIO (matching portfolio's .anim-studio pattern) -->
+        <section class="editorial-section" aria-labelledby="studio-heading">
+          <div class="section-head">
+            <h2 id="studio-heading">LogFit Dynamic Scheduling &amp; Concurrency Lab</h2>
+            <span class="section-note">Interactive 6-stage runtime walkthrough</span>
+          </div>
+
+          <div class="anim-studio" id="logfit-studio" role="region" aria-label="Interactive LogFit runtime stages">
+            <div class="anim-toolbar">
+              <span class="anim-stage-heading" data-studio-label>01 · Exploration Phase (Doubling GPU Chunks)</span>
+              <button type="button" class="anim-play-btn" data-studio-toggle aria-pressed="true">Pause</button>
+            </div>
+
+            <div class="anim-steps" role="tablist" aria-label="Scheduler stages">
+              <button type="button" class="anim-step is-active" data-studio-step="0">01 Explore</button>
+              <button type="button" class="anim-step" data-studio-step="1">02 Elbow</button>
+              <button type="button" class="anim-step" data-studio-step="2">03 LogFit</button>
+              <button type="button" class="anim-step" data-studio-step="3">04 OpenCL</button>
+              <button type="button" class="anim-step" data-studio-step="4">05 oneAPI</button>
+              <button type="button" class="anim-step" data-studio-step="5">06 Final</button>
+            </div>
+
+            <div class="anim-metrics">
+              <div class="anim-metric">
+                <span class="anim-metric-label">Engine Stage</span>
+                <span class="anim-metric-val" data-smetric="stage">EXPLORATION</span>
+              </div>
+              <div class="anim-metric">
+                <span class="anim-metric-label">GPU Chunk</span>
+                <span class="anim-metric-val" data-smetric="chunk">2× Doubling</span>
+              </div>
+              <div class="anim-metric">
+                <span class="anim-metric-label">Wait Model</span>
+                <span class="anim-metric-val" data-smetric="wait">Async Token</span>
+              </div>
+              <div class="anim-metric">
+                <span class="anim-metric-label">8C+GPU Time</span>
+                <span class="anim-metric-val" data-smetric="time">1,616.21 ms</span>
+              </div>
+            </div>
+
+            <div class="anim-canvas-wrap">
+              <canvas id="logfit-canvas" height="230"></canvas>
+            </div>
+
+            <p class="anim-caption" data-studio-caption>
+              LogFit skips the first cold Host-to-Device sample (#define H2D) and doubles GPU chunk sizes until throughput slope flattens below GPUSLOPE (0.005).
+            </p>
+          </div>
+        </section>
+
+        <!-- SELECTED SUBSYSTEMS (1px architectural hairline grid matching portfolio) -->
+        <section class="editorial-section" aria-labelledby="subsystems-heading">
+          <div class="section-head">
+            <h2 id="subsystems-heading">Runtime Subsystems &amp; Scheduler Implementations</h2>
+            <span class="section-note">Click any subsystem to inspect C++ code &amp; benchmarks</span>
+          </div>
+          <div class="systems-grid">
+            <div class="card system-card" data-tab-target="architecture">
+              <div class="card-top">
+                <span class="kicker kicker-live"><span class="kicker-dot" aria-hidden="true"></span>oneAPI · SYCL</span>
+                <span class="ext-arrow" aria-hidden="true">→</span>
+              </div>
+              <h3 class="card-title">OneApiScheduler (3-Node Graph)</h3>
+              <p class="card-desc">Single-source DPC++/SYCL flow graph using USM pointers (<code>malloc_shared</code>) and passive <code>gpu_queue.wait()</code> synchronization.</p>
+              <p class="card-metric">1,616.21 ms best · 57 CC · 3.20M effort</p>
+            </div>
+
+            <div class="card system-card" data-tab-target="architecture">
+              <div class="card-top">
+                <span class="kicker kicker-cuda"><span class="kicker-dot" aria-hidden="true"></span>oneTBB · OpenCL</span>
+                <span class="ext-arrow" aria-hidden="true">→</span>
+              </div>
+              <h3 class="card-title">GraphScheduler (opencl_node)</h3>
+              <p class="card-desc">4-node cyclic graph with compile-time variadic tuple unrolling (<code>dataStructures::try_put</code>), cached GPU selector, and port-0 callback.</p>
+              <p class="card-metric">1,603.59 ms @ 4C · 64 CC · 3.50M effort</p>
+            </div>
+
+            <div class="card system-card" data-tab-target="architecture">
+              <div class="card-top">
+                <span class="kicker kicker-live"><span class="kicker-dot" aria-hidden="true"></span>oneAPI · Pipeline</span>
+                <span class="ext-arrow" aria-hidden="true">→</span>
+              </div>
+              <h3 class="card-title">OnePipelineScheduler</h3>
+              <p class="card-desc">2-stage TBB pipeline (<code>SerialFilter</code> + <code>ParallelFilter</code>) reusing the exact same <code>IOneApiBody</code> with zero OpenCL boilerplate.</p>
+              <p class="card-metric">1,899.46 ms GPU-only · 56 CC</p>
+            </div>
+
+            <div class="card system-card" data-tab-target="architecture">
+              <div class="card-top">
+                <span class="kicker kicker-hf"><span class="kicker-dot" aria-hidden="true"></span>Partition Engine</span>
+                <span class="ext-arrow" aria-hidden="true">→</span>
+              </div>
+              <h3 class="card-title">LogFitEngine (IEngine)</h3>
+              <p class="card-desc">3-phase adaptive chunking (Exploration → Elbow → Stable) fitting <code>f(x) = a·ln(x) + b</code> with second-chance hysteresis.</p>
+              <p class="card-metric">GPUSLOPE 0.005 · Second-Chance 0.9×</p>
+            </div>
+
+            <div class="card system-card" data-tab-target="architecture">
+              <div class="card-top">
+                <span class="kicker kicker-cuda"><span class="kicker-dot" aria-hidden="true"></span>C++14 SFINAE</span>
+                <span class="ext-arrow" aria-hidden="true">→</span>
+              </div>
+              <h3 class="card-title">SchedulerFactory &amp; Traits</h3>
+              <p class="card-desc">Enforces <code>is_graph_body&lt;TBody&gt;()</code> and <code>is_base_of&lt;IOneApiBody, TBody&gt;</code> at compile time via <code>std::enable_if</code>.</p>
+              <p class="card-metric">-61.4% library maintenance effort</p>
+            </div>
+
+            <div class="card system-card" data-tab-target="benchmarks">
+              <div class="card-top">
+                <span class="kicker kicker-oss"><span class="kicker-dot" aria-hidden="true"></span>Diagnostics</span>
+                <span class="ext-arrow" aria-hidden="true">→</span>
+              </div>
+              <h3 class="card-title">Polling Oversubscription Study</h3>
+              <p class="card-desc">Root-cause proof of why <code>opencl_node</code> busy-waiting starves GPU chunk requests down to <code>1</code> iteration at 8 HT threads.</p>
+              <p class="card-metric">Barnes-Hut 100k · i7-7700HQ + HD 630</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: ARCHITECTURE & CODE                                          -->
+      <!-- =================================================================== -->
+      <section id="tab-architecture" class="tab-panel" role="tabpanel">
+        <header class="doc-header">
+          <p class="eyebrow">ARCHITECTURE DEEP DIVE · VERIFIED REPOSITORY CODE</p>
+          <h1>Modular Runtime Design &amp; C++ Implementation</h1>
+          <p class="subtitle">Every snippet is extracted directly from <code>lib/</code> and <code>oneTBB2020/</code></p>
+        </header>
+
+        <!-- 1. LogFitEngine -->
+        <article class="project-card">
+          <div class="project-header">
+            <div class="project-title-row">
+              <h3 class="project-title">1. Dynamic Partitioning: <code>LogFitEngine</code></h3>
+              <span class="scope-badge">Adaptive CPU+GPU Load Balancer</span>
+            </div>
+            <span class="project-link">lib/include/engine/LogFitEngine.h · LogFitEngine.cpp</span>
+          </div>
+          <div class="tech-stack">
+            <span class="tech-pill">Exploration → Elbow → Stable</span>
+            <span class="tech-pill">f(x) = a·ln(x) + b</span>
+            <span class="tech-pill">H2D Skew Filtering</span>
+            <span class="tech-pill">Second-Chance Hysteresis</span>
+          </div>
+          <ul>
+            <li><strong>Exploration &amp; Elbow Verification:</strong> Doubles GPU chunk size (<code>nextGPUChk *= 2</code>) while skipping the initial cold transfer (<code>#define H2D</code>). Once throughput gain flattens below <code>GPUSLOPE = 0.005</code>, re-verifies 3 points (<code>ELBOW</code>) before locking into logarithmic regression.</li>
+            <li><strong>Stable &amp; Final Phases:</strong> Computes <code>nextGPUChk</code> from the logarithmic tangent slope and scales CPU chunks dynamically by <code>CPUTh / GPUTh</code>. Drops into the final tail heuristic below <code>CHKTHRESHOLD = 0.10</code>.</li>
+          </ul>
+          <div class="split-2">
+            <div class="diagram-frame">
+              <img src="assets/diagrams/logfit-phases.svg" alt="LogFit State Machine and Logarithmic Fitting Curve">
+              <div class="diagram-caption">LogFit state transitions &amp; logarithmic throughput curve fitting.</div>
+            </div>
+            <div class="code-panel">
+              <div class="code-panel-bar"><span>lib/include/engine/LogFitEngine.h</span><span>C++11</span></div>
+<pre><span class="kw">#define</span> H2D            <span class="cm">// Exclude 1st sample (H2D cold transfer)</span>
+<span class="kw">#define</span> SLOPE          <span class="cm">// Stop exploration via slope threshold</span>
+<span class="kw">#define</span> SECONDCHANCE   <span class="cm">// Allow 1 retry if GPU th dips &lt; 0.9x</span>
+<span class="kw">#define</span> GPUSLOPE       <span class="nu">0.005</span>
 <span class="kw">#define</span> LogFitTHProfit <span class="nu">0.9</span>
 
 <span class="kw">class</span> <span class="ty">LogFitEngine</span> : <span class="kw">public</span> <span class="ty">IEngine</span> {
@@ -234,78 +305,87 @@
     <span class="kw">unsigned int</span> <span class="fn">getCPUChunk</span>(<span class="kw">unsigned int</span> begin, <span class="kw">unsigned int</span> end) <span class="kw">override</span>;
     <span class="kw">unsigned int</span> <span class="fn">getGPUChunk</span>(<span class="kw">unsigned int</span> begin, <span class="kw">unsigned int</span> end) <span class="kw">override</span>;
 };</pre>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
 
-      <!-- MODULE 2: SFINAE FACTORY -->
-      <article class="module-card">
-        <div class="module-head">
-          <span class="module-num">02 · ZERO-COST TYPE-SAFE ABSTRACTION</span>
-          <span class="file-pill">lib/include/scheduler/SchedulerFactory.h · IGraphBody.h</span>
-        </div>
-        <h3>Compile-Time Contract Enforcement via <code>std::enable_if</code> (SFINAE)</h3>
-        <p>
-          Supporting multiple scheduler backends (OpenCL <code>GraphScheduler</code> vs SYCL <code>OneApiScheduler</code> / <code>OnePipelineScheduler</code>) introduces a risk of mismatched body types failing deep inside template instantiations or at runtime. <code>HelperFactories::SchedulerFactory</code> uses <strong>SFINAE (<code>std::enable_if</code>)</strong> and custom trait detection (<code>is_graph_body&lt;TBody&gt;()</code>) so incompatible scheduler/body pairings fail immediately at compile time with zero virtual-dispatch overhead.
-        </p>
-        <div class="split-grid">
-          <div class="code-panel">
-            <div class="code-panel-bar"><span>lib/include/scheduler/SchedulerFactory.h</span><span>C++14 SFINAE</span></div>
-<pre><span class="kw">struct</span> <span class="ty">SchedulerFactory</span> {
-  <span class="kw">template</span>&lt;<span class="kw">typename</span> <span class="ty">TScheduler</span>, <span class="kw">typename</span> <span class="ty">TEngine</span>, <span class="kw">typename</span> <span class="ty">TBody</span>, <span class="kw">typename</span> ...<span class="ty">Args</span>&gt;
-  <span class="kw">static inline typename</span> std::enable_if&lt;
-      std::is_same&lt;<span class="ty">TScheduler</span>, <span class="ty">GraphScheduler</span>&lt;<span class="ty">TEngine</span>, <span class="ty">TBody</span>, <span class="ty">Args</span>...&gt;&gt;::value &amp;&amp;
-      <span class="fn">is_graph_body</span>&lt;<span class="ty">TBody</span>&gt;(), <span class="ty">TScheduler</span> *&gt;::type
-  <span class="fn">getInstance</span>(<span class="ty">Params</span> p, <span class="ty">TBody</span> *body) {
-      <span class="kw">auto</span> engine{EngineFactory::<span class="fn">getInstance</span>&lt;<span class="ty">TEngine</span>&gt;(p.numcpus, p.numgpus, <span class="nu">1</span>, <span class="nu">1</span>)};
-      <span class="kw">return new</span> <span class="ty">GraphScheduler</span>&lt;<span class="ty">TEngine</span>, <span class="ty">TBody</span>, <span class="ty">Args</span>...&gt;(p, *body, *engine);
-  }
-
-  <span class="kw">template</span>&lt;<span class="kw">typename</span> <span class="ty">TScheduler</span>, <span class="kw">typename</span> <span class="ty">TEngine</span>, <span class="kw">typename</span> <span class="ty">TBody</span>, <span class="kw">typename</span> ...<span class="ty">Args</span>&gt;
-  <span class="kw">static inline typename</span> std::enable_if&lt;
-      std::is_same&lt;<span class="ty">TScheduler</span>, <span class="ty">OneApiScheduler</span>&lt;<span class="ty">TEngine</span>, <span class="ty">TBody</span>&gt;&gt;::value &amp;&amp;
-      std::is_base_of&lt;<span class="ty">IOneApiBody</span>, <span class="ty">TBody</span>&gt;::value, <span class="ty">TScheduler</span> *&gt;::type
-  <span class="fn">getInstance</span>(<span class="ty">Params</span> p, <span class="ty">TBody</span> *body) {
-      <span class="kw">auto</span> engine{EngineFactory::<span class="fn">getInstance</span>&lt;<span class="ty">TEngine</span>&gt;(p.numcpus, p.numgpus, <span class="nu">1</span>, <span class="nu">1</span>)};
-      <span class="kw">return new</span> <span class="ty">OneApiScheduler</span>&lt;<span class="ty">TEngine</span>, <span class="ty">TBody</span>&gt;(p, *body, *engine);
-  }
-};</pre>
+        <!-- 2. SFINAE Factory -->
+        <article class="project-card">
+          <div class="project-header">
+            <div class="project-title-row">
+              <h3 class="project-title">2. Compile-Time Contracts: <code>SchedulerFactory</code></h3>
+              <span class="scope-badge">Zero-Cost SFINAE Dispatch</span>
+            </div>
+            <span class="project-link">lib/include/scheduler/SchedulerFactory.h · IGraphBody.h</span>
           </div>
-
-          <div class="diagram-box">
-            <img src="assets/diagrams/class-diagram.svg" alt="Modular Library Class Diagram" />
-            <div class="diagram-caption">Decoupled architecture: Factories, <code>IScheduler</code>, <code>IEngine</code>, and Body interfaces.</div>
+          <div class="tech-stack">
+            <span class="tech-pill">std::enable_if</span>
+            <span class="tech-pill">is_graph_body&lt;TBody&gt;()</span>
+            <span class="tech-pill">std::is_base_of</span>
+            <span class="tech-pill">RAII Cleanup</span>
           </div>
-        </div>
-      </article>
+          <ul>
+            <li>Prevents mismatched scheduler/body pairings from failing late inside deep template instantiations or at runtime by enforcing interface traits at compile time.</li>
+            <li>Decouples <code>IScheduler</code>, <code>IEngine</code>, and <code>IBody</code>, cutting overall library C3MS maintenance effort by <strong>61.4%</strong>.</li>
+          </ul>
+          <div class="split-2">
+            <div class="code-panel">
+              <div class="code-panel-bar"><span>lib/include/scheduler/SchedulerFactory.h</span><span>C++14 SFINAE</span></div>
+<pre><span class="kw">template</span>&lt;<span class="kw">typename</span> <span class="ty">TScheduler</span>, <span class="kw">typename</span> <span class="ty">TEngine</span>, <span class="kw">typename</span> <span class="ty">TBody</span>, <span class="kw">typename</span> ...<span class="ty">Args</span>&gt;
+<span class="kw">static inline typename</span> std::enable_if&lt;
+    std::is_same&lt;<span class="ty">TScheduler</span>, <span class="ty">GraphScheduler</span>&lt;<span class="ty">TEngine</span>, <span class="ty">TBody</span>, <span class="ty">Args</span>...&gt;&gt;::value &amp;&amp;
+    <span class="fn">is_graph_body</span>&lt;<span class="ty">TBody</span>&gt;(), <span class="ty">TScheduler</span> *&gt;::type
+<span class="fn">getInstance</span>(<span class="ty">Params</span> p, <span class="ty">TBody</span> *body) {
+    <span class="kw">auto</span> engine{EngineFactory::<span class="fn">getInstance</span>&lt;<span class="ty">TEngine</span>&gt;(p.numcpus, p.numgpus, <span class="nu">1</span>, <span class="nu">1</span>)};
+    <span class="kw">return new</span> <span class="ty">GraphScheduler</span>&lt;<span class="ty">TEngine</span>, <span class="ty">TBody</span>, <span class="ty">Args</span>...&gt;(p, *body, *engine);
+}
 
-      <!-- MODULE 3: GRAPH SCHEDULER + VARIADIC TUPLE UNROLLING -->
-      <article class="module-card">
-        <div class="module-head">
-          <span class="module-num">03 · ONETBB FLOW GRAPH &amp; VARIADIC TUPLE UNROLLING</span>
-          <span class="file-pill">lib/lib/Helpers/Graph/DataStructures.cpp · GraphScheduler.cpp</span>
-        </div>
-        <h3>4-Node Cyclic Flow Graph, OpenCL Device Caching &amp; Black-Box Callback Timing</h3>
-        <p>
-          In <code>oneTBB 2020</code>, <code>tbb::flow::opencl_node</code> exposes N separate input ports corresponding to the kernel's tuple arguments—and in C++11, <code>std::tuple</code> / <code>tbb::flow::tuple</code> cannot be indexed with a runtime loop variable. To keep TBB completely hidden from user code, we implemented:
-        </p>
-        <ul>
-          <li><strong>Compile-time tuple unrolling (<code>dataStructures::try_put</code>):</strong> Recursively extracts element <code>I</code> and pushes it to <code>input_port&lt;I&gt;(*node)</code> until <code>I == sizeof...(Tg)</code>.</li>
-          <li><strong><code>GpuDeviceSelector</code> caching:</strong> Queries <code>CL_DEVICE_TYPE_GPU</code> once and caches the handle, eliminating per-chunk device enumeration overhead.</li>
-          <li><strong><code>gpuCallbackReceiver</code> on <code>output_port&lt;0&gt;</code>:</strong> Because <code>opencl_node</code> acts as a black box for execution timing, reserving port 0 for <code>t_index</code> triggers a deterministic completion callback that stops <code>tbb::tick_count</code>, feeds <code>recordGPUTh()</code>, and returns a <code>GPU</code> token to <code>processorSelectorNode</code>.</li>
-        </ul>
-        <div class="split-grid">
-          <div class="diagram-box">
-            <img src="assets/diagrams/flow-graph-architecture.svg" alt="GraphScheduler 4-Node Cyclic Flow Graph" />
-            <div class="diagram-caption">4-node cyclic graph with <code>opencl_node</code> and <code>gpuCallbackReceiver</code> on port 0.</div>
+<span class="kw">template</span>&lt;<span class="kw">typename</span> <span class="ty">TScheduler</span>, <span class="kw">typename</span> <span class="ty">TEngine</span>, <span class="kw">typename</span> <span class="ty">TBody</span>, <span class="kw">typename</span> ...<span class="ty">Args</span>&gt;
+<span class="kw">static inline typename</span> std::enable_if&lt;
+    std::is_same&lt;<span class="ty">TScheduler</span>, <span class="ty">OneApiScheduler</span>&lt;<span class="ty">TEngine</span>, <span class="ty">TBody</span>&gt;&gt;::value &amp;&amp;
+    std::is_base_of&lt;<span class="ty">IOneApiBody</span>, <span class="ty">TBody</span>&gt;::value, <span class="ty">TScheduler</span> *&gt;::type
+<span class="fn">getInstance</span>(<span class="ty">Params</span> p, <span class="ty">TBody</span> *body) {
+    <span class="kw">auto</span> engine{EngineFactory::<span class="fn">getInstance</span>&lt;<span class="ty">TEngine</span>&gt;(p.numcpus, p.numgpus, <span class="nu">1</span>, <span class="nu">1</span>)};
+    <span class="kw">return new</span> <span class="ty">OneApiScheduler</span>&lt;<span class="ty">TEngine</span>, <span class="ty">TBody</span>&gt;(p, *body, *engine);
+}</pre>
+            </div>
+            <div class="diagram-frame">
+              <img src="assets/diagrams/class-diagram.svg" alt="Modular Library Class Diagram">
+              <div class="diagram-caption">Decoupled class hierarchy across Factories, Schedulers, Engines, and Bodies.</div>
+            </div>
           </div>
+        </article>
 
-          <div class="code-panel">
-            <div class="code-panel-bar"><span>lib/lib/Helpers/Graph/DataStructures.cpp</span><span>Template Unrolling</span></div>
+        <!-- 3. GraphScheduler & Tuple Unrolling -->
+        <article class="project-card">
+          <div class="project-header">
+            <div class="project-title-row">
+              <h3 class="project-title">3. <code>GraphScheduler</code>: 4-Node Flow Graph &amp; Tuple Unrolling</h3>
+              <span class="scope-badge">oneTBB 2020 + OpenCL</span>
+            </div>
+            <span class="project-link">lib/lib/Helpers/Graph/DataStructures.cpp · GraphScheduler.cpp</span>
+          </div>
+          <div class="tech-stack">
+            <span class="tech-pill">tbb::flow::opencl_node</span>
+            <span class="tech-pill">Variadic Recursion</span>
+            <span class="tech-pill">GpuDeviceSelector Cache</span>
+            <span class="tech-pill">output_port&lt;0&gt; Timing</span>
+          </div>
+          <ul>
+            <li><strong>Compile-time tuple unrolling (<code>dataStructures::try_put</code>):</strong> Recursively pushes each <code>tbb::flow::get&lt;I&gt;(args)</code> element into <code>input_port&lt;I&gt;(*node)</code> so user code stays decoupled from <code>tbb::flow</code> internals.</li>
+            <li><strong>Device caching &amp; black-box callback:</strong> <code>GpuDeviceSelector</code> caches the <code>CL_DEVICE_TYPE_GPU</code> handle after first lookup, while <code>gpuCallbackReceiver</code> listens on <code>output_port&lt;0&gt;</code> (<code>t_index</code>) to measure GPU duration and re-inject the <code>GPU</code> token.</li>
+          </ul>
+          <div class="split-2">
+            <div class="diagram-frame">
+              <img src="assets/diagrams/flow-graph-architecture.svg" alt="GraphScheduler 4-Node Cyclic Flow Graph">
+              <div class="diagram-caption">4-node cyclic graph: <code>processorSelectorNode</code> → <code>cpuNode</code> / <code>gpuNode</code> → <code>gpuCallbackReceiver</code>.</div>
+            </div>
+            <div class="code-panel">
+              <div class="code-panel-bar"><span>lib/lib/Helpers/Graph/DataStructures.cpp</span><span>Tuple Unrolling</span></div>
 <pre><span class="kw">template</span>&lt;std::size_t I = <span class="nu">0</span>, <span class="kw">typename</span> ...<span class="ty">Tg</span>&gt;
 <span class="kw">inline typename</span> std::enable_if&lt;I == <span class="kw">sizeof</span>...(<span class="ty">Tg</span>), <span class="kw">void</span>&gt;::type
 <span class="fn">try_put</span>(tbb::flow::opencl_node&lt;tbb::flow::tuple&lt;<span class="ty">Tg</span>...&gt;&gt; *node,
-        tbb::flow::tuple&lt;<span class="ty">Tg</span>...&gt; &amp;args) { <span class="cm">/* base case */</span> }
+        tbb::flow::tuple&lt;<span class="ty">Tg</span>...&gt; &amp;args) {}
 
 <span class="kw">template</span>&lt;std::size_t I = <span class="nu">0</span>, <span class="kw">typename</span> ...<span class="ty">Tg</span>&gt;
 <span class="kw">inline typename</span> std::enable_if&lt;I &lt; <span class="kw">sizeof</span>...(<span class="ty">Tg</span>), <span class="kw">void</span>&gt;::type
@@ -315,32 +395,40 @@
     tbb::flow::interface11::input_port&lt;I&gt;(*node).<span class="fn">try_put</span>(t);
     <span class="fn">try_put</span>&lt;I + <span class="nu">1</span>, <span class="ty">Tg</span>...&gt;(node, args);
 }</pre>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
 
-      <!-- MODULE 4: ONEAPI / SYCL USM COMPARISON -->
-      <article class="module-card">
-        <div class="module-head">
-          <span class="module-num">04 · SINGLE-SOURCE SYCL/DPC++ &amp; UNIFIED SHARED MEMORY</span>
-          <span class="file-pill">OneApiScheduler.cpp · TriaddOneApiBody.h vs TriaddGraphBody.h</span>
-        </div>
-        <h3>Eliminating OpenCL Boilerplate: 3-Node Graph &amp; Portable Body Reuse</h3>
-        <p>
-          Migrating to <strong>Intel oneAPI (DPC++ / SYCL)</strong> collapses the 4-node graph down to 3 nodes (<code>OneApiScheduler</code>) and lets the exact same <code>IOneApiBody</code> run unmodified on both <code>OneApiScheduler</code> and <code>OnePipelineScheduler</code>. Shared allocations via <code>sycl::malloc_shared</code> remove separate <code>.cl</code> kernel files, <code>opencl_buffer</code> copies, and tuple-unrolling wrappers.
-        </p>
+        <!-- 4. Single-source oneAPI vs OpenCL -->
+        <article class="project-card">
+          <div class="project-header">
+            <div class="project-title-row">
+              <h3 class="project-title">4. <code>OneApiScheduler</code> &amp; <code>OnePipelineScheduler</code> (SYCL USM)</h3>
+              <span class="scope-badge">Single-Source C++17</span>
+            </div>
+            <span class="project-link">OneApiScheduler.cpp · TriaddOneApiBody.h vs TriaddGraphBody.h</span>
+          </div>
+          <div class="tech-stack">
+            <span class="tech-pill">DPC++ / SYCL</span>
+            <span class="tech-pill">malloc_shared USM</span>
+            <span class="tech-pill">3-Node Graph</span>
+            <span class="tech-pill">Passive gpu_queue.wait()</span>
+          </div>
+          <p>
+            Moving to Intel oneAPI eliminates external <code>.cl</code> kernel files, <code>opencl_buffer</code> duplication, tuple unrolling, and <code>gpuCallbackReceiver</code>. The exact same <code>IOneApiBody</code> runs unchanged on both <code>OneApiScheduler</code> (3-node graph) and <code>OnePipelineScheduler</code> (2-stage pipeline).
+          </p>
 
-        <div class="switcher" data-group="body-compare">
-          <button class="switch-btn active" data-choice="oneapi">SYCL USM (TriaddOneApiBody.h)</button>
-          <button class="switch-btn" data-choice="graph">OpenCL Graph (TriaddGraphBody.h)</button>
-          <button class="switch-btn" data-choice="kernel">External Kernel (triaddPipelineSample.cl)</button>
-        </div>
+          <div class="switcher" data-group="body-compare">
+            <button type="button" class="switch-btn active" data-choice="oneapi">SYCL USM (TriaddOneApiBody.h)</button>
+            <button type="button" class="switch-btn" data-choice="graph">OpenCL Graph (TriaddGraphBody.h)</button>
+            <button type="button" class="switch-btn" data-choice="kernel">External Kernel (.cl)</button>
+          </div>
 
-        <div class="split-grid">
-          <div>
-            <div data-switch-group="body-compare" data-switch-choice="oneapi">
-              <div class="code-panel">
-                <div class="code-panel-bar"><span>oneTBB2020/.../TriaddOneApiBody.h</span><span>Single-Source SYCL USM</span></div>
+          <div class="split-2">
+            <div>
+              <div data-switch-group="body-compare" data-switch-choice="oneapi">
+                <div class="code-panel">
+                  <div class="code-panel-bar"><span>oneTBB2020/.../TriaddOneApiBody.h</span><span>Single-Source SYCL USM</span></div>
 <pre><span class="kw">class</span> <span class="ty">TriaddOneApiBody</span> : <span class="kw">public</span> <span class="ty">IOneApiBody</span> {
     <span class="kw">float</span> *A, *B, *Cdevice, *Chost;
     cl::sycl::queue gpu_queue;
@@ -362,15 +450,15 @@
             h.<span class="fn">parallel_for</span>(cl::sycl::range&lt;<span class="nu">1</span>&gt;{range_size}, cl::sycl::id&lt;<span class="nu">1</span>&gt;(begin),
                 [=](cl::sycl::id&lt;<span class="nu">1</span>&gt; idx) { <span class="kw">if</span> (idx &lt; end) C[idx] = A[idx] + B[idx]; });
         });
-        gpu_queue.<span class="fn">wait</span>(); <span class="cm">// Passive OS wait — zero CPU core spinning</span>
+        gpu_queue.<span class="fn">wait</span>(); <span class="cm">// Passive wait — zero CPU spinning</span>
     }
 };</pre>
+                </div>
               </div>
-            </div>
 
-            <div data-switch-group="body-compare" data-switch-choice="graph" style="display:none;">
-              <div class="code-panel">
-                <div class="code-panel-bar"><span>oneTBB2020/.../TriaddGraphBody.h</span><span>OpenCL opencl_buffer</span></div>
+              <div data-switch-group="body-compare" data-switch-choice="graph" style="display:none;">
+                <div class="code-panel">
+                  <div class="code-panel-bar"><span>oneTBB2020/.../TriaddGraphBody.h</span><span>OpenCL opencl_buffer</span></div>
 <pre><span class="kw">class</span> <span class="ty">TriaddGraphBody</span>
   : <span class="kw">public</span> <span class="ty">IGraphBody</span>&lt;dim_range, t_index, buffer_f, buffer_f, buffer_f&gt; {
 <span class="kw">public</span>:
@@ -386,15 +474,13 @@
         <span class="kw">return</span> std::make_tuple(indexes, Adevice, Bdevice, Cdevice);
     }
 };</pre>
+                </div>
               </div>
-            </div>
 
-            <div data-switch-group="body-compare" data-switch-choice="kernel" style="display:none;">
-              <div class="code-panel">
-                <div class="code-panel-bar"><span>oneTBB2020/source/cl/triaddPipelineSample.cl</span><span>Separate OpenCL C</span></div>
-<pre><span class="kw">typedef struct</span> {
-    <span class="kw">int</span> begin, end;
-} t_index;
+              <div data-switch-group="body-compare" data-switch-choice="kernel" style="display:none;">
+                <div class="code-panel">
+                  <div class="code-panel-bar"><span>oneTBB2020/source/cl/triaddPipelineSample.cl</span><span>OpenCL C</span></div>
+<pre><span class="kw">typedef struct</span> { <span class="kw">int</span> begin, end; } t_index;
 
 __kernel <span class="kw">void</span> <span class="fn">sample</span>(t_index indexes, __global <span class="kw">float</span> *Adevice,
                      __global <span class="kw">float</span> *Bdevice, __global <span class="kw">float</span> *Cdevice) {
@@ -402,92 +488,88 @@ __kernel <span class="kw">void</span> <span class="fn">sample</span>(t_index ind
     <span class="kw">if</span> (idx &gt;= indexes.end) <span class="kw">return</span>;
     Cdevice[idx] = Adevice[idx] + Bdevice[idx];
 }</pre>
+                </div>
               </div>
             </div>
+
+            <div class="diagram-frame">
+              <img src="assets/diagrams/oneapi-graph-architecture.svg" alt="OneApiScheduler 3-Node Architecture">
+              <div class="diagram-caption"><code>OneApiScheduler</code> simplifies the graph to 3 nodes with direct SYCL submission.</div>
+            </div>
           </div>
+        </article>
+      </section>
 
-          <div class="diagram-box">
-            <img src="assets/diagrams/oneapi-graph-architecture.svg" alt="OneApiScheduler 3-Node Architecture" />
-            <div class="diagram-caption"><code>OneApiScheduler</code> replaces <code>opencl_node</code> + callback with a clean 3-node USM graph.</div>
+      <!-- =================================================================== -->
+      <!-- TAB 3: BENCHMARKS & ROOT-CAUSE                                      -->
+      <!-- =================================================================== -->
+      <section id="tab-benchmarks" class="tab-panel" role="tabpanel">
+        <header class="doc-header">
+          <p class="eyebrow">EXPERIMENTAL EVALUATION · BARNES-HUT (100,000 BODIES)</p>
+          <h1>Performance Benchmarks &amp; Concurrency Root-Cause</h1>
+          <p class="subtitle">Intel Core i7-7700HQ (4C / 8T Hyper-Threading) + Integrated HD Graphics 630 (24 EUs)</p>
+        </header>
+
+        <div class="chart-studio">
+          <div class="anim-toolbar">
+            <span class="anim-stage-heading" id="bench-chart-title">Heterogeneous Execution Time</span>
+            <span id="bench-chart-tooltip" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent);">Hover any point</span>
           </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 3: BENCHMARKS & ROOT-CAUSE ANALYSIS                             -->
-    <!-- =================================================================== -->
-    <section id="tab-benchmarks" class="tab-panel" role="tabpanel">
-      <div class="section-header">
-        <h2>Experimental Benchmarks &amp; Concurrency Root-Cause Analysis</h2>
-        <p>Barnes-Hut N-Body (100,000 bodies) · Intel Core i7-7700HQ (4C/8T HT) + HD Graphics 630 (24 EUs)</p>
-      </div>
-
-      <div class="chart-card">
-        <div class="chart-controls">
-          <button class="btn btn-primary active" data-bench-key="heterogeneous">Heterogeneous (GPU + 1..8 CPU)</button>
-          <button class="btn" data-bench-key="cpuOnly">CPU-Only Scaling (1..8 Threads)</button>
-          <button class="btn" data-bench-key="chunkSizes">Mean GPU Chunk Size (Fig. 48)</button>
+          <div style="padding:0.75rem 1rem 0; background:var(--bg-page);">
+            <div class="switcher" style="margin-bottom:0.4rem;">
+              <button type="button" class="switch-btn active" data-bench-key="heterogeneous">Heterogeneous (GPU + 1..8 CPU)</button>
+              <button type="button" class="switch-btn" data-bench-key="cpuOnly">CPU-Only Scaling (1..8T)</button>
+              <button type="button" class="switch-btn" data-bench-key="chunkSizes">Mean GPU Chunk Size</button>
+            </div>
+            <p id="bench-chart-sub" style="margin:0.35rem 0 0; font-size:0.84rem; color:var(--ink-muted);"></p>
+          </div>
+          <div class="chart-body">
+            <div id="bench-chart-svg"></div>
+          </div>
+          <p class="anim-caption" id="bench-chart-note"></p>
         </div>
 
-        <h3 id="bench-chart-title" style="margin:0 0 0.25rem; color: var(--text-bright);"></h3>
-        <p id="bench-chart-sub" style="margin:0 0 0.9rem; color: var(--text-muted); font-size:0.88rem;"></p>
-
-        <div class="chart-wrap">
-          <div id="bench-chart-svg"></div>
+        <div class="callout-editorial">
+          <h3>Root-Cause Discovery: Active Polling Oversubscription in <code>opencl_node</code> vs DPC++ Passive Wait</h3>
+          <p style="margin-bottom:0;">
+            Up to 7 CPU threads + GPU, <code>GraphScheduler</code> (<code>opencl_node</code>) performs competitively (<code>1,603.59 ms</code> at 4 cores). At <strong>8 logical CPU threads</strong>, runtime spikes to <strong><code>2,941.32 ms</code></strong> and mean GPU chunk size collapses to <strong><code>1</code> iteration</strong>: <code>opencl_node</code>'s internal helper spins (active-wait polling) for OpenCL kernel completion, saturating a logical core and causing OS oversubscription across all 8 TBB workers. <code>OneApiScheduler</code> uses <code>gpu_queue.wait()</code> (passive OS wait), yielding the thread cleanly and reaching the thesis's fastest overall runtime: <strong><code>1,616.21 ms</code></strong>.
+          </p>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.75rem; margin-top:0.8rem; font-size:0.85rem;">
-          <span id="bench-chart-note" style="color: var(--text-muted); max-width: 72ch;"></span>
-          <span id="bench-chart-tooltip" style="font-family: var(--font-mono); color: var(--accent);">Hover a data point to inspect exact metric</span>
-        </div>
-      </div>
-
-      <!-- ROOT CAUSE CALLOUT -->
-      <div class="callout-danger">
-        <h3>Systems Discovery: Active-Wait Polling Oversubscription in <code>opencl_node</code> vs DPC++ Passive Wait</h3>
-        <p style="margin:0; color: var(--text);">
-          Between 1 and 7 CPU threads alongside the GPU, <code>GraphScheduler</code> (<code>opencl_node</code>) performs competitively—even hitting <code>1,603.59 ms</code> at 4 cores. However, at <strong>8 logical CPU threads</strong> (full Hyper-Threading saturation), its runtime spikes sharply to <strong><code>2,941.32 ms</code></strong> and its mean delivered GPU chunk collapses to <strong><code>1</code> iteration</strong>.
-          <br/><br/>
-          <strong>Root cause:</strong> <code>opencl_node</code>'s internal worker polls (busy-waits / spins) for OpenCL kernel completion, effectively consuming an entire logical core and triggering OS context-switch contention across all 8 TBB workers. By contrast, <code>OneApiScheduler</code> executes <code>gpu_queue.wait()</code> inside a standard task node using a <strong>passive blocking wait</strong>, yielding the OS thread until GPU completion and achieving the thesis's fastest overall runtime: <strong><code>1,616.21 ms</code></strong>.
-        </p>
-      </div>
-
-      <!-- EXACT TABLES -->
-      <div class="section-header">
-        <h2>Verified Thesis Benchmark &amp; Programmability Tables</h2>
-        <p>Exact figures reported in Chapter 4 (Tables 2–7)</p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Heterogeneous Minimum Time (ms) — Table 5</h3>
-          <div class="data-table-wrap">
-            <table class="bench-table">
+        <section class="editorial-section">
+          <div class="section-head">
+            <h2>Minimum Heterogeneous Execution Time (ms) — Table 5</h2>
+            <span class="section-note">Lower is better · 5 runs/config</span>
+          </div>
+          <div class="table-wrap">
+            <table>
               <thead>
-                <tr><th>CPU (+GPU)</th><th>Pipeline</th><th>Flow Graph</th><th>oneAPI Graph</th><th>oneAPI Pipe</th></tr>
+                <tr><th>Config</th><th>Pipeline</th><th>Flow Graph</th><th>oneAPI Graph</th><th>oneAPI Pipeline</th></tr>
               </thead>
               <tbody>
-                <tr><td>GPU only</td><td>2,094.98</td><td>1,911.60</td><td>1,969.32</td><td class="best-cell">1,899.46</td></tr>
-                <tr><td>GPU + 1C</td><td>1,792.38</td><td>1,746.04</td><td class="best-cell">1,705.43</td><td>1,725.45</td></tr>
-                <tr><td>GPU + 2C</td><td>2,106.03</td><td>2,048.18</td><td class="best-cell">1,739.69</td><td>2,058.58</td></tr>
-                <tr><td>GPU + 3C</td><td class="best-cell">1,855.18</td><td>2,051.83</td><td>1,946.54</td><td>1,972.96</td></tr>
-                <tr><td>GPU + 4C</td><td>1,983.72</td><td class="best-cell">1,603.59</td><td>1,969.35</td><td>1,897.20</td></tr>
-                <tr><td>GPU + 5C</td><td class="best-cell">1,858.11</td><td>1,883.63</td><td>1,882.55</td><td>1,993.28</td></tr>
-                <tr><td>GPU + 6C</td><td>1,843.66</td><td class="best-cell">1,620.09</td><td>1,753.63</td><td>1,870.53</td></tr>
-                <tr><td>GPU + 7C</td><td>1,708.29</td><td class="best-cell">1,609.92</td><td>1,764.32</td><td>1,815.46</td></tr>
-                <tr><td>GPU + 8C</td><td>1,888.14</td><td class="warn-cell">2,941.32</td><td class="best-cell">1,616.21</td><td>1,815.99</td></tr>
+                <tr><td>GPU only (Table 4)</td><td>2,094.98</td><td>1,911.60</td><td>1,969.32</td><td class="best-cell">1,899.46</td></tr>
+                <tr><td>GPU + 1 CPU</td><td>1,792.38</td><td>1,746.04</td><td class="best-cell">1,705.43</td><td>1,725.45</td></tr>
+                <tr><td>GPU + 2 CPU</td><td>2,106.03</td><td>2,048.18</td><td class="best-cell">1,739.69</td><td>2,058.58</td></tr>
+                <tr><td>GPU + 3 CPU</td><td class="best-cell">1,855.18</td><td>2,051.83</td><td>1,946.54</td><td>1,972.96</td></tr>
+                <tr><td>GPU + 4 CPU</td><td>1,983.72</td><td class="best-cell">1,603.59</td><td>1,969.35</td><td>1,897.20</td></tr>
+                <tr><td>GPU + 5 CPU</td><td class="best-cell">1,858.11</td><td>1,883.63</td><td>1,882.55</td><td>1,993.28</td></tr>
+                <tr><td>GPU + 6 CPU</td><td>1,843.66</td><td class="best-cell">1,620.09</td><td>1,753.63</td><td>1,870.53</td></tr>
+                <tr><td>GPU + 7 CPU</td><td>1,708.29</td><td class="best-cell">1,609.92</td><td>1,764.32</td><td>1,815.46</td></tr>
+                <tr><td>GPU + 8 CPU (HT)</td><td>1,888.14</td><td class="warn-cell">2,941.32</td><td class="best-cell">1,616.21</td><td>1,815.99</td></tr>
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        <div class="card">
-          <h3>C3MS Programmability Metrics — Tables 6 &amp; 7</h3>
-          <div class="data-table-wrap">
-            <table class="bench-table">
+        <section class="editorial-section">
+          <div class="section-head">
+            <h2>Programmability &amp; Maintainability (C3MS) — Tables 6 &amp; 7</h2>
+            <span class="section-note">Halstead Programming Effort &amp; McCabe Cyclomatic Complexity</span>
+          </div>
+          <div class="table-wrap">
+            <table>
               <thead>
-                <tr><th>Target Codebase (C3MS)</th><th>Halstead Effort</th><th>Cyclomatic</th></tr>
+                <tr><th>Target Codebase</th><th>Halstead Effort</th><th>Cyclomatic Complexity</th></tr>
               </thead>
               <tbody>
                 <tr><td>Original Pipeline (unmodified)</td><td>5,704,702</td><td>117</td></tr>
@@ -496,62 +578,62 @@ __kernel <span class="kw">void</span> <span class="fn">sample</span>(t_index ind
                 <tr><td>oneAPI Pipeline (SYCL USM)</td><td>3,592,930</td><td class="best-cell">56</td></tr>
                 <tr><td>oneAPI Graph (SYCL USM)</td><td class="best-cell">3,201,406</td><td>57</td></tr>
                 <tr><td>Original Library (unmodified)</td><td>10,948,225</td><td>262</td></tr>
-                <tr><td>Refactored Library (include+lib)</td><td class="best-cell">4,225,463</td><td class="best-cell">162</td></tr>
+                <tr><td>Refactored Library (include + lib)</td><td class="best-cell">4,225,463</td><td class="best-cell">162</td></tr>
               </tbody>
             </table>
           </div>
+        </section>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: MEMORIA (FULL THESIS)                                        -->
+      <!-- =================================================================== -->
+      <section id="tab-memoria" class="tab-panel" role="tabpanel">
+        <div class="memoria-bar">
+          <div>
+            <h2 style="margin:0; border:none; padding:0; font-size:1.15rem;">Memoria Completa del TFG (Spanish Original)</h2>
+            <p style="margin:0.2rem 0 0; font-size:0.85rem; color:var(--ink-muted);">
+              Authored in <strong>Typst</strong> (<code>memoria.typ</code>) and exported to HTML, Markdown, and PDF.
+            </p>
+          </div>
+          <div class="cta-row">
+            <a class="btn-primary" href="memoria/memoria.html" target="_blank">Standalone HTML ↗</a>
+            <a class="btn-secondary" href="memoria/memoria.md" target="_blank">Markdown (.md) ↗</a>
+            <a class="btn-secondary" href="memoria/memoria.pdf" download>PDF ↓</a>
+            <a class="btn-ghost" href="memoria/memoria.typ" target="_blank">Typst (.typ) ↗</a>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <!-- =================================================================== -->
-    <!-- TAB 4: MEMORIA (FULL THESIS IN TYPST -> HTML/MD/PDF)                -->
-    <!-- =================================================================== -->
-    <section id="tab-memoria" class="tab-panel" role="tabpanel">
-      <div class="memoria-toolbar">
-        <div>
-          <h2 style="margin:0; font-size:1.2rem; color:var(--text-bright);">Full Thesis Document (Memoria TFG — Spanish Original)</h2>
-          <p style="margin:0.2rem 0 0; font-size:0.86rem; color:var(--text-muted);">
-            Converted from the original Bachelor's Thesis into <strong>Typst</strong> (<code>memoria.typ</code>) and compiled cleanly to HTML, Markdown, and PDF.
-          </p>
+        <div class="chapter-pills" aria-label="Jump to thesis chapter">
+          <button type="button" class="chapter-pill" data-mem-anchor="loc-1">Resumen</button>
+          <button type="button" class="chapter-pill" data-mem-anchor="loc-2">Abstract (EN)</button>
+          <button type="button" class="chapter-pill" data-mem-anchor="loc-3">1. Introducción</button>
+          <button type="button" class="chapter-pill" data-mem-anchor="loc-8">2. Tecnologías</button>
+          <button type="button" class="chapter-pill" data-mem-anchor="loc-23">3. Ejecución heterogénea</button>
+          <button type="button" class="chapter-pill" data-mem-anchor="loc-38">4. Resultados experimentales</button>
+          <button type="button" class="chapter-pill" data-mem-anchor="loc-46">5. Conclusiones</button>
+          <button type="button" class="chapter-pill" data-mem-anchor="loc-52">Referencias</button>
         </div>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="memoria/memoria.html" target="_blank">Open Standalone HTML ↗</a>
-          <a class="btn" href="memoria/memoria.md" target="_blank">View Markdown (.md) ↗</a>
-          <a class="btn" href="memoria/memoria.pdf" target="_blank">Download PDF ↗</a>
-          <a class="btn" href="memoria/memoria.typ" target="_blank">Typst Source (.typ) ↗</a>
+
+        <div class="memoria-frame-wrap">
+          <iframe id="memoria-frame" src="memoria/memoria.html" title="Memoria Completa TFG"></iframe>
         </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="https://theunixroot.github.io/portfolio/" target="_blank" rel="noopener noreferrer">Portfolio Home ↗</a>
+        <a href="memoria/memoria.html" target="_blank">Memoria (HTML)</a>
+        <a href="memoria/memoria.md" target="_blank">Memoria (MD)</a>
+        <a href="memoria/memoria.typ" target="_blank">Memoria (Typst)</a>
+        <a href="memoria/memoria.pdf" download>Memoria (PDF)</a>
+        <a href="https://github.com/TheUnixRoot/Logfit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
-
-      <div class="chapter-pills" aria-label="Jump to thesis chapter">
-        <button class="chapter-pill" data-mem-anchor="loc-1">Resumen</button>
-        <button class="chapter-pill" data-mem-anchor="loc-2">Abstract (EN)</button>
-        <button class="chapter-pill" data-mem-anchor="loc-3">1. Introducción</button>
-        <button class="chapter-pill" data-mem-anchor="loc-8">2. Tecnologías</button>
-        <button class="chapter-pill" data-mem-anchor="loc-23">3. Ejecución heterogénea</button>
-        <button class="chapter-pill" data-mem-anchor="loc-38">4. Resultados experimentales</button>
-        <button class="chapter-pill" data-mem-anchor="loc-46">5. Conclusiones</button>
-        <button class="chapter-pill" data-mem-anchor="loc-52">Referencias</button>
-      </div>
-
-      <div class="memoria-frame-wrap">
-        <iframe id="memoria-frame" src="memoria/memoria.html" title="Full Thesis Memoria HTML"></iframe>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="footer">
-    <div>
-      <strong>Juan Pedro Domínguez Berdún</strong> · Systems Engineering Portfolio · University of Málaga (Dept. of Computer Architecture)
-    </div>
-    <div>
-      <a href="https://github.com/TheUnixRoot/logfit" target="_blank" rel="noopener">github.com/TheUnixRoot/logfit</a> ·
-      <a href="memoria/memoria.typ">memoria.typ</a> ·
-      <a href="memoria/memoria.md">memoria.md</a> ·
-      <a href="memoria/memoria.html">memoria.html</a>
-    </div>
-  </footer>
+      <p style="margin:0; font-size:0.8rem; color:var(--ink-muted);">Juan Pedro Domínguez Berdún · Universidad de Málaga</p>
+    </footer>
+  </div>
 
   <script src="app.js"></script>
 </body>
