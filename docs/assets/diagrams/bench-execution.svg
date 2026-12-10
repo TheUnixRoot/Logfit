@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 340" font-family="Inter, system-ui, sans-serif">
+  <rect width="780" height="340" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="390.0" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Heterogeneous Execution Time (GPU + 1..8 CPU Threads, Table 5)</text>
+  <text x="390.0" y="44" text-anchor="middle" font-size="11" fill="#475569">Barnes-Hut 100,000 bodies on Intel i7-7700HQ + HD Graphics 630 (lower is better, ms)</text>
+  <line x1="70" y1="272.2" x2="750" y2="272.2" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="62" y="276.2" text-anchor="end" font-size="10" fill="#64748b">1500</text>
+  <line x1="70" y1="233.9" x2="750" y2="233.9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="62" y="237.9" text-anchor="end" font-size="10" fill="#64748b">1800</text>
+  <line x1="70" y1="195.6" x2="750" y2="195.6" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="62" y="199.6" text-anchor="end" font-size="10" fill="#64748b">2100</text>
+  <line x1="70" y1="157.2" x2="750" y2="157.2" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="62" y="161.2" text-anchor="end" font-size="10" fill="#64748b">2400</text>
+  <line x1="70" y1="118.9" x2="750" y2="118.9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="62" y="122.9" text-anchor="end" font-size="10" fill="#64748b">2700</text>
+  <line x1="70" y1="80.6" x2="750" y2="80.6" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="62" y="84.6" text-anchor="end" font-size="10" fill="#64748b">3000</text>
+  <text x="70.0" y="312" text-anchor="middle" font-size="11" fill="#334155">GPU+1C</text>
+  <text x="167.1" y="312" text-anchor="middle" font-size="11" fill="#334155">GPU+2C</text>
+  <text x="264.3" y="312" text-anchor="middle" font-size="11" fill="#334155">GPU+3C</text>
+  <text x="361.4" y="312" text-anchor="middle" font-size="11" fill="#334155">GPU+4C</text>
+  <text x="458.6" y="312" text-anchor="middle" font-size="11" fill="#334155">GPU+5C</text>
+  <text x="555.7" y="312" text-anchor="middle" font-size="11" fill="#334155">GPU+6C</text>
+  <text x="652.9" y="312" text-anchor="middle" font-size="11" fill="#334155">GPU+7C</text>
+  <text x="750.0" y="312" text-anchor="middle" font-size="11" fill="#334155">GPU+8C</text>
+  <polyline fill="none" stroke="#64748b" stroke-width="2.5" points="70.0,234.9 167.1,194.8 264.3,226.8 361.4,210.4 458.6,226.5 555.7,228.3 652.9,245.6 750.0,222.6"/>
+  <circle cx="70.0" cy="234.9" r="4" fill="#64748b"/>
+  <circle cx="167.1" cy="194.8" r="4" fill="#64748b"/>
+  <circle cx="264.3" cy="226.8" r="4" fill="#64748b"/>
+  <circle cx="361.4" cy="210.4" r="4" fill="#64748b"/>
+  <circle cx="458.6" cy="226.5" r="4" fill="#64748b"/>
+  <circle cx="555.7" cy="228.3" r="4" fill="#64748b"/>
+  <circle cx="652.9" cy="245.6" r="4" fill="#64748b"/>
+  <circle cx="750.0" cy="222.6" r="4" fill="#64748b"/>
+  <polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="70.0,240.8 167.1,202.2 264.3,201.7 361.4,259.0 458.6,223.2 555.7,256.9 652.9,258.2 750.0,88.1"/>
+  <circle cx="70.0" cy="240.8" r="4" fill="#dc2626"/>
+  <circle cx="167.1" cy="202.2" r="4" fill="#dc2626"/>
+  <circle cx="264.3" cy="201.7" r="4" fill="#dc2626"/>
+  <circle cx="361.4" cy="259.0" r="4" fill="#dc2626"/>
+  <circle cx="458.6" cy="223.2" r="4" fill="#dc2626"/>
+  <circle cx="555.7" cy="256.9" r="4" fill="#dc2626"/>
+  <circle cx="652.9" cy="258.2" r="4" fill="#dc2626"/>
+  <circle cx="750.0" cy="88.1" r="4" fill="#dc2626"/>
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="70.0,246.0 167.1,241.6 264.3,215.2 361.4,212.2 458.6,223.3 555.7,239.8 652.9,238.4 750.0,257.4"/>
+  <circle cx="70.0" cy="246.0" r="4" fill="#2563eb"/>
+  <circle cx="167.1" cy="241.6" r="4" fill="#2563eb"/>
+  <circle cx="264.3" cy="215.2" r="4" fill="#2563eb"/>
+  <circle cx="361.4" cy="212.2" r="4" fill="#2563eb"/>
+  <circle cx="458.6" cy="223.3" r="4" fill="#2563eb"/>
+  <circle cx="555.7" cy="239.8" r="4" fill="#2563eb"/>
+  <circle cx="652.9" cy="238.4" r="4" fill="#2563eb"/>
+  <circle cx="750.0" cy="257.4" r="4" fill="#2563eb"/>
+  <polyline fill="none" stroke="#059669" stroke-width="2.5" points="70.0,243.4 167.1,200.8 264.3,211.8 361.4,221.5 458.6,209.2 555.7,224.9 652.9,231.9 750.0,231.8"/>
+  <circle cx="70.0" cy="243.4" r="4" fill="#059669"/>
+  <circle cx="167.1" cy="200.8" r="4" fill="#059669"/>
+  <circle cx="264.3" cy="211.8" r="4" fill="#059669"/>
+  <circle cx="361.4" cy="221.5" r="4" fill="#059669"/>
+  <circle cx="458.6" cy="209.2" r="4" fill="#059669"/>
+  <circle cx="555.7" cy="224.9" r="4" fill="#059669"/>
+  <circle cx="652.9" cy="231.9" r="4" fill="#059669"/>
+  <circle cx="750.0" cy="231.8" r="4" fill="#059669"/>
+  <text x="742.0" y="78.1" text-anchor="end" font-size="10" font-weight="700" fill="#dc2626">2,941.32 ms (opencl_node polling oversubscription)</text>
+  <text x="742.0" y="273.4" text-anchor="end" font-size="10" font-weight="700" fill="#2563eb">1,616.21 ms (oneAPI Graph best)</text>
+  <rect x="70" y="324" width="12" height="4" rx="2" fill="#64748b"/>
+  <text x="88" y="330" font-size="11" fill="#1e293b">Pipeline</text>
+  <rect x="240" y="324" width="12" height="4" rx="2" fill="#dc2626"/>
+  <text x="258" y="330" font-size="11" fill="#1e293b">Flow Graph</text>
+  <rect x="410" y="324" width="12" height="4" rx="2" fill="#2563eb"/>
+  <text x="428" y="330" font-size="11" fill="#1e293b">oneAPI Graph</text>
+  <rect x="580" y="324" width="12" height="4" rx="2" fill="#059669"/>
+  <text x="598" y="330" font-size="11" fill="#1e293b">oneAPI Pipeline</text>
+</svg>

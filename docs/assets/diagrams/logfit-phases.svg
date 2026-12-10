@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect width="780" height="300" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="390" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">LogFit Partitioning Engine: State Machine &amp; Logarithmic Throughput Model</text>
+
+  <!-- State Boxes -->
+  <rect x="30" y="55" width="160" height="72" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="110" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">1. EXPLORATION</text>
+  <text x="110" y="99" text-anchor="middle" font-size="11" fill="#1e40af">Doubles chunk size (2x)</text>
+  <text x="110" y="115" text-anchor="middle" font-size="10" fill="#3b82f6">Skips 1st H2D sample</text>
+
+  <rect x="230" y="55" width="150" height="72" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="305" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">2. ELBOW</text>
+  <text x="305" y="99" text-anchor="middle" font-size="11" fill="#92400e">Re-verifies 3 points</text>
+  <text x="305" y="115" text-anchor="middle" font-size="10" fill="#b45309">Slope &lt; GPUSLOPE</text>
+
+  <rect x="420" y="55" width="165" height="72" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="502" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">3. STABLE</text>
+  <text x="502" y="99" text-anchor="middle" font-size="11" fill="#15803d">Fits f(x) = a·ln(x) + b</text>
+  <text x="502" y="115" text-anchor="middle" font-size="10" fill="#16a34a">Second-chance hysteresis</text>
+
+  <rect x="625" y="55" width="128" height="72" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="689" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">4. FINAL</text>
+  <text x="689" y="99" text-anchor="middle" font-size="11" fill="#6d28d9">Stop Condition</text>
+  <text x="689" y="115" text-anchor="middle" font-size="10" fill="#7c3aed">Min finish time</text>
+
+  <line x1="190" y1="91" x2="228" y2="91" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="380" y1="91" x2="418" y2="91" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <line x1="585" y1="91" x2="623" y2="91" stroke="#475569" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- Curve chart bottom -->
+  <rect x="30" y="150" width="723" height="132" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <line x1="80" y1="262" x2="430" y2="262" stroke="#475569" stroke-width="1.5"/>
+  <line x1="80" y1="262" x2="80" y2="168" stroke="#475569" stroke-width="1.5"/>
+  <text x="42" y="215" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 42 215)">Throughput</text>
+  <text x="255" y="276" text-anchor="middle" font-size="11" fill="#334155">Chunk Size (log-fitted)</text>
+
+  <!-- Logarithmic curve -->
+  <path d="M 85 256 Q 130 190 220 183 T 420 175" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+  <!-- Tangent / ref slope -->
+  <line x1="185" y1="192" x2="365" y2="169" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,4"/>
+  <!-- Sample points -->
+  <circle cx="95" cy="242" r="3.5" fill="#2563eb"/>
+  <circle cx="120" cy="215" r="3.5" fill="#2563eb"/>
+  <circle cx="165" cy="193" r="3.5" fill="#2563eb"/>
+  <circle cx="240" cy="182" r="4" fill="#dc2626"/>
+  <text x="248" y="198" font-size="10" fill="#dc2626" font-weight="600">Elbow point</text>
+
+  <!-- Legend / Formula box -->
+  <text x="465" y="182" font-size="12" font-weight="700" fill="#0f172a">Logarithmic Fitting Equation</text>
+  <text x="465" y="204" font-size="12" font-family="monospace" fill="#1e40af">f(x) = a · ln(x) + b</text>
+  <text x="465" y="226" font-size="11" fill="#334155">Ref slope: ref = a / Ch(G_i)</text>
+  <text x="465" y="246" font-size="11" fill="#334155">Next chunk: Ch(G_i+1) = a_new / Ref</text>
+  <text x="465" y="266" font-size="11" fill="#334155">CPU chunk: proportional to CPUTh / GPUTh</text>
+</svg>

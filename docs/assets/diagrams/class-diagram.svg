@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 370" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect width="800" height="370" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="400" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Modular Library Class Architecture (SFINAE Factories &amp; Interfaces)</text>
+
+  <!-- Factories -->
+  <rect x="25" y="45" width="210" height="66" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="130" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">HelperFactories::SchedulerFactory</text>
+  <text x="130" y="81" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">std::enable_if getInstance()</text>
+  <text x="130" y="97" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">deleteInstance()</text>
+
+  <rect x="25" y="135" width="210" height="56" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="130" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">HelperFactories::EngineFactory</text>
+  <text x="130" y="173" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">LogFitEngine | DynamicEngine</text>
+
+  <!-- Interfaces -->
+  <rect x="285" y="45" width="210" height="72" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="390" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">&lt;&lt;interface&gt;&gt; IScheduler</text>
+  <text x="390" y="82" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">+ StartParallelExecution() = 0</text>
+  <text x="390" y="98" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">+ start/endTimeAndEnergy()</text>
+
+  <rect x="285" y="135" width="210" height="78" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="390" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">&lt;&lt;interface&gt;&gt; IEngine</text>
+  <text x="390" y="171" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">+ getGPUChunk / getCPUChunk</text>
+  <text x="390" y="186" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">+ recordGPUTh / recordCPUTh</text>
+  <text x="390" y="201" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">+ reStart()</text>
+
+  <rect x="285" y="235" width="210" height="58" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="390" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">&lt;&lt;interface&gt;&gt; IBody</text>
+  <text x="390" y="272" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">+ OperatorCPU(begin, end) = 0</text>
+
+  <!-- Concrete Schedulers -->
+  <rect x="545" y="42" width="230" height="82" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="660" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Schedulers (IScheduler)</text>
+  <text x="660" y="77" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">GraphScheduler (opencl_node)</text>
+  <text x="660" y="92" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">OneApiScheduler (SYCL Graph)</text>
+  <text x="660" y="107" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">OnePipelineScheduler | Pipeline</text>
+
+  <!-- Concrete Engines -->
+  <rect x="545" y="140" width="230" height="56" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="660" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Partition Engines (IEngine)</text>
+  <text x="660" y="178" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">LogFitEngine | DynamicEngine</text>
+
+  <!-- Concrete Bodies -->
+  <rect x="545" y="215" width="230" height="125" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="660" y="233" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">User Bodies (IBody Subtypes)</text>
+  <text x="660" y="252" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">IGraphBody -&gt; Triadd / BarnesBody</text>
+  <text x="660" y="269" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">IOneApiBody -&gt; Triadd / BarnesOneApi</text>
+  <text x="660" y="286" text-anchor="middle" font-size="10" font-family="monospace" fill="#334155">IPipelineBody -&gt; BarnesPipelineBody</text>
+  <text x="660" y="310" text-anchor="middle" font-size="10" fill="#64748b">Compile-time type traits:</text>
+  <text x="660" y="325" text-anchor="middle" font-size="10" font-family="monospace" fill="#7c3aed">is_graph_body | is_base_of</text>
+
+  <!-- Connectors -->
+  <line x1="235" y1="78" x2="283" y2="78" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="235" y1="163" x2="283" y2="163" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="495" y1="78" x2="543" y2="78" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-dark)"/>
+  <line x1="495" y1="168" x2="543" y2="168" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-dark)"/>
+  <line x1="495" y1="265" x2="543" y2="265" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-dark)"/>
+</svg>
