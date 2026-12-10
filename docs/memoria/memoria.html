@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plantilla parallel_for heterogénea implementada en Intel oneAPI</title>
+    <meta name="authors" content="Juan Pedro Domínguez Berdún">
+    <style>
+      /* Alignment */
+      mtable.right-align mtd,
+      mtable mtd.right-align,
+      mtable.left-align mtd.right-align,
+      mtable.aligned mtd:nth-child(odd) {
+        justify-items: end;
+        text-align: right;
+      }
+      mtable.cases mtd,
+      mtable.left-align mtd,
+      mtable mtd.left-align,
+      mtable.aligned mtd:nth-child(even),
+      math:is(:not([display])) > mtable.multiline-equation mtd {
+        justify-items: start;
+        text-align: left;
+      }
+      mtable.cases mtd,
+      mtable.aligned mtd,
+      mtable mtd.flushed,
+      mtable mtd.left-flush {
+        padding-left: 0;
+      }
+      mtable.cases mtd,
+      mtable.aligned mtd,
+      mtable mtd.flushed,
+      mtable mtd.right-flush {
+        padding-right: 0;
+      }
+      
+      /* Tables */
+      mtable {
+        math-style: inherit;
+      }
+      mtd {
+        math-depth: auto-add;
+        math-style: compact;
+        math-shift: compact;
+      }
+      
+      /* Equations */
+      mtable.multiline-equation mtd {
+        math-depth: inherit;
+        math-style: inherit;
+        math-shift: inherit;
+        padding: 0;
+      }
+      math > mtable.multiline-equation mtr:not(:last-child) mtd {
+        padding-bottom: 0.5em;
+      }
+      
+      /* Fractions */
+      mfrac {
+        padding-inline: 0;
+        margin-inline: 0.1em;
+      }
+      
+      /* Accents */
+      mover[accent="true" i] > :first-child {
+        font-feature-settings: "dtls";
+      }
+      mover.dotted[accent="true" i] > :first-child {
+        font-feature-settings: "dtls" 0;
+      }
+      
+      /* Other rules for scriptlevel, displaystyle and math-shift */
+      munder > :nth-child(2),
+      munderover > :nth-child(2) {
+        math-shift: compact
+      }
+      munder[accentunder="true" i] > :not(:first-child),
+      mover[accent="true" i] > :not(:first-child) {
+        math-depth: inherit;
+        math-style: inherit;
+        math-shift: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      
+            :root {
+              --bg: #ffffff;
+              --fg: #1e293b;
+              --muted: #64748b;
+              --border: #e2e8f0;
+              --accent: #1d4ed8;
+              --code-bg: #0f172a;
+              --code-fg: #e2e8f0;
+              --card-bg: #f8fafc;
+            }
+            * { box-sizing: border-box; }
+            body {
+              font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+              line-height: 1.7;
+              color: var(--fg);
+              background: var(--bg);
+              max-width: 920px;
+              margin: 0 auto;
+              padding: 2.5rem 1.75rem 4rem;
+            }
+            h1, h2, h3, h4 {
+              color: #0f172a;
+              line-height: 1.3;
+              margin-top: 2.2rem;
+              margin-bottom: 0.75rem;
+              font-weight: 700;
+            }
+            h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; }
+            h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+            h3 { font-size: 1.15rem; color: #1e3a8a; }
+            p { margin: 0.85rem 0; text-align: justify; }
+            a { color: var(--accent); text-decoration: none; }
+            a:hover { text-decoration: underline; }
+            code {
+              font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+              font-size: 0.88em;
+              background: #f1f5f9;
+              color: #0f172a;
+              padding: 0.15em 0.4em;
+              border-radius: 4px;
+            }
+            pre.code-block {
+              background: var(--code-bg);
+              color: var(--code-fg);
+              padding: 1rem 1.2rem;
+              border-radius: 8px;
+              overflow-x: auto;
+              font-size: 0.86rem;
+              line-height: 1.55;
+              margin: 1rem 0;
+              border: 1px solid #1e293b;
+            }
+            pre.code-block code {
+              background: transparent;
+              color: inherit;
+              padding: 0;
+              font-size: inherit;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin: 1.25rem 0;
+              font-size: 0.92rem;
+              background: #fff;
+              border: 1px solid var(--border);
+            }
+            th, td {
+              padding: 0.6rem 0.85rem;
+              border: 1px solid var(--border);
+              text-align: left;
+            }
+            th, thead td {
+              background: #f1f5f9;
+              font-weight: 700;
+              color: #0f172a;
+            }
+            figure.thesis-figure {
+              margin: 1.5rem 0;
+              padding: 1rem;
+              background: var(--card-bg);
+              border: 1px solid var(--border);
+              border-radius: 10px;
+              text-align: center;
+            }
+            figure.thesis-figure img, figure.thesis-figure svg {
+              max-width: 100%;
+              height: auto;
+              display: block;
+              margin: 0 auto;
+            }
+            figcaption {
+              margin-top: 0.75rem;
+              font-size: 0.9rem;
+              color: var(--muted);
+              font-style: italic;
+            }
+            .title-banner {
+              background: linear-gradient(135deg, #0a2540 0%, #1e3a8a 100%);
+              color: #ffffff;
+              padding: 2.5rem 2rem;
+              border-radius: 12px;
+              margin-bottom: 2rem;
+              text-align: center;
+            }
+            .title-banner h1, .title-banner h2, .title-banner p {
+              color: #ffffff;
+              border: none;
+              text-align: center;
+              margin: 0.5rem 0;
+            }
+            .dedication {
+              text-align: right;
+              font-style: italic;
+              color: var(--muted);
+              margin: 2rem 0;
+              padding: 1rem;
+              border-right: 3px solid var(--accent);
+            }
+            blockquote {
+              border-left: 4px solid var(--accent);
+              background: var(--card-bg);
+              margin: 1rem 0;
+              padding: 0.75rem 1.2rem;
+              border-radius: 0 8px 8px 0;
+            }
+            ul, ol { padding-left: 1.5rem; margin: 0.75rem 0; }
+            li { margin: 0.35rem 0; }
+          
+    </style>
+    <div class="title-banner">
+      <p>ESCUELA TÉCNICA SUPERIOR DE INGENIERÍA INFORMÁTICA · UNIVERSIDAD DE MÁLAGA</p>
+      <p>Graduado en Ingeniería Informática</p>
+      <h1>Plantilla <code>parallel_for</code> heterogénea implementada en Intel oneAPI</h1>
+      <p><em>Intel oneAPI implementation of a heterogeneous <code>parallel_for</code> template</em></p>
+      <p><strong>Realizado por:</strong> Juan Pedro Domínguez Berdún · <strong>Tutorizado por:</strong> Rafael Asenjo Plaza</p>
+      <p>Departamento de Arquitectura de Computadores · Málaga, Febrero / Junio 2021</p>
+    </div>
+    <div class="dedication"><em>A mi familia y a Sara por apoyarme todo el tiempo mientras hacía este proyecto.</em></div>
+    <h2 id="loc-1">Resumen</h2>
+    <p>Este trabajo consiste en el desarrollo e implementación de un <em>template</em> de alto nivel, basado en la librería <code>oneTBB</code> de Intel, que permita la ejecución de bucles paralelos de forma heterogénea (<em>Heterogeneous Parallel For</em>). El <em>template</em> se apoya en un planificador llamado <strong>LogFit</strong> que permite el reparto automático de la carga entre los <em>cores</em> de CPU y la GPU. Se proporciona una implementación basada en <code>oneTBB 2020</code> que usa las clases <code>Flow Graph</code> con soporte de nodos OpenCL (<code>opencl_node</code>), y otra basada en <code>oneAPI/SYCL</code> y <code>oneTBB 2021</code> que permite mantener en el mismo fuente el código de GPU y el de CPU. Este nuevo <em>template</em> permite la ejecución de forma fácil y eficiente de bucles paralelos sobre plataformas heterogéneas CPU-GPU, simplemente proporcionándole el rango de iteraciones del bucle, la función a ejecutar en CPU (en caso de ser este el dispositivo elegido para ejecutar un subrango de las mismas) y el <em>kernel</em> (en lenguaje OpenCL o en SYCL) a ejecutar en la GPU (en caso de ser esta la elegida).</p>
+    <p>Además de la implementación del <em>template</em> y la comprobación de su correcto funcionamiento, se ha realizado una comparación de rendimientos entre distintas implementaciones de dos <em>kernels</em> computacionales (<code>Triadd</code> y <code>Barnes-Hut</code>). Además del rendimiento, se ha evaluado tanto la sobrecarga de la nueva abstracción como la reducción del esfuerzo de programación.</p>
+    <p><strong>Palabras clave:</strong> C++, TBB, OpenCL, Computación paralela, Computación heterogénea, GPU, oneAPI, DPC++, SYCL.</p>
+    <h2 id="loc-2">Abstract</h2>
+    <p>This work consists in the development and implementation of a high level template based on the Intel oneTBB library, which allows the heterogeneous execution of parallel loops (<em>Heterogeneous Parallel For</em>) so that they can run on CPU+GPU platforms. This template leverages the LogFit scheduler that automatically distributes the computational load between the CPU cores and the GPU. We provide an implementation based on oneTBB 2020 that uses the Flow Graph classes with OpenCL nodes support, and a different one based on oneAPI/SYCL and oneTBB 2021 that takes advantage of the single-source programming paradigm offered by SYCL. This new template is intended to get easier and more efficient implementations of heterogeneous parallel loops that can run on heterogeneous architectures (CPU-GPU). To that end, the user only has to provide the loop range, the function that CPU will run (in case CPU is the chosen device that is going to run a subrange of iterations) and the kernel (written in OpenCL language or in SYCL), which is offloaded to the GPU (if it is the chosen device).</p>
+    <p>In addition to the template implementation and verification of its correct behavior, a performance evaluation among different kernel implementations has been carried out. Moreover, the abstraction overhead due to the high level template and the programming effort reduction have been also assessed.</p>
+    <p><strong>Key words:</strong> C++, TBB, OpenCL, Parallel computing, Heterogeneous computing, GPU, oneAPI, DPC++, SYCL.</p>
+    <nav role="doc-toc">
+      <h2>Índice</h2>
+      <ol style="list-style-type: none">
+        <li><a href="#loc-1">Resumen</a></li>
+        <li><a href="#loc-2">Abstract</a></li>
+        <li>
+          <div><a href="#loc-3"><span class="prefix">1.</span> Introducción</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-4"><span class="prefix">1.1.</span> Motivación</a></li>
+            <li><a href="#loc-5"><span class="prefix">1.2.</span> Objetivos</a></li>
+            <li><a href="#loc-6"><span class="prefix">1.3.</span> Resultados esperados</a></li>
+            <li><a href="#loc-7"><span class="prefix">1.4.</span> Estructura de la memoria</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-8"><span class="prefix">2.</span> Tecnologías</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-9"><span class="prefix">2.1.</span> Lenguaje de programación C++</a></li>
+            <li>
+              <div><a href="#loc-10"><span class="prefix">2.2.</span> Computación en GPU con OpenCL</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-11"><span class="prefix">2.2.1.</span> Plataforma y dispositivo</a></li>
+                <li><a href="#loc-12"><span class="prefix">2.2.2.</span> Modelo de ejecución y programación del kernel</a></li>
+                <li><a href="#loc-13"><span class="prefix">2.2.3.</span> Implicaciones del NDRange</a></li>
+                <li><a href="#loc-14"><span class="prefix">2.2.4.</span> Modelo de memoria</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#loc-15"><span class="prefix">2.3.</span> Librería Intel one Threading Building Blocks</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-16"><span class="prefix">2.3.1.</span> Flow Graph al detalle</a></li>
+                <li><a href="#loc-17"><span class="prefix">2.3.2.</span> Opencl_node al detalle</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#loc-18"><span class="prefix">2.4.</span> Interfaz oneAPI</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-19"><span class="prefix">2.4.1.</span> El compilador DPC++ y estándar SYCL</a></li>
+                <li><a href="#loc-20"><span class="prefix">2.4.2.</span> SYCL</a></li>
+                <li><a href="#loc-21"><span class="prefix">2.4.3.</span> DPC++</a></li>
+                <li><a href="#loc-22"><span class="prefix">2.4.4.</span> oneAPI al detalle</a></li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-23"><span class="prefix">3.</span> Ejecución heterogénea de bucles paralelos</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-24"><span class="prefix">3.1.</span> Especificación del problema</a></li>
+            <li>
+              <div><a href="#loc-25"><span class="prefix">3.2.</span> Heterogeneous Parallel_For</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-26"><span class="prefix">3.2.1.</span> LogFit: Algoritmo de particionado</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#loc-27"><span class="prefix">3.3.</span> Adaptación a Flow Graph</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-28"><span class="prefix">3.3.1.</span> Uso y funcionamiento</a></li>
+                <li><a href="#loc-29"><span class="prefix">3.3.2.</span> Ejemplo de uso</a></li>
+                <li><a href="#loc-30"><span class="prefix">3.3.3.</span> Implementación y diseño del grafo</a></li>
+                <li><a href="#loc-31"><span class="prefix">3.3.4.</span> Implementación del GraphScheduler</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#loc-32"><span class="prefix">3.4.</span> Implementación en oneAPI</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-33"><span class="prefix">3.4.1.</span> Uso y funcionamiento: Patrón Factoría con SFINAE</a></li>
+                <li><a href="#loc-34"><span class="prefix">3.4.2.</span> Ejemplo de uso en oneAPI</a></li>
+                <li><a href="#loc-35"><span class="prefix">3.4.3.</span> IOneApiBody</a></li>
+                <li><a href="#loc-36"><span class="prefix">3.4.4.</span> OneApiScheduler</a></li>
+                <li><a href="#loc-37"><span class="prefix">3.4.5.</span> OnePipelineScheduler</a></li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-38"><span class="prefix">4.</span> Resultados experimentales</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-39"><span class="prefix">4.1.</span> Introducción al benchmarking</a></li>
+            <li><a href="#loc-40"><span class="prefix">4.2.</span> Ejecución en solo CPU</a></li>
+            <li><a href="#loc-41"><span class="prefix">4.3.</span> Ejecución solo en GPU</a></li>
+            <li><a href="#loc-42"><span class="prefix">4.4.</span> Ejecución heterogénea en CPU y GPU</a></li>
+            <li><a href="#loc-43"><span class="prefix">4.5.</span> Diferencias clave entre Flow Graph y oneAPI</a></li>
+            <li><a href="#loc-44"><span class="prefix">4.6.</span> Rendimientos entre los distintos schedulers</a></li>
+            <li><a href="#loc-45"><span class="prefix">4.7.</span> Complejidad ciclomática y esfuerzo de programación</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-46"><span class="prefix">5.</span> Conclusiones y Líneas Futuras</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-47"><span class="prefix">5.1.</span> Conclusiones sobre el proyecto</a></li>
+            <li>
+              <div><a href="#loc-48"><span class="prefix">5.2.</span> Líneas futuras</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-49"><span class="prefix">5.2.1.</span> Modularización e integración</a></li>
+                <li><a href="#loc-50"><span class="prefix">5.2.2.</span> Nuevos dispositivos</a></li>
+                <li><a href="#loc-51"><span class="prefix">5.2.3.</span> Futuros estándares de C++</a></li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+        <li><a href="#loc-52">Referencias</a></li>
+      </ol>
+    </nav>
+    <h2 id="loc-3">1. Introducción</h2>
+    <h3 id="loc-4">1.1. Motivación</h3>
+    <p>En muchos casos es importante explotar simultáneamente la potencia de las CPUs y la GPU para conseguir la eficiencia deseada (ya sea en cuanto a rendimiento o en cuanto a consumo de energía). Este reparto de trabajo óptimo entre los distintos dispositivos es todo un reto sobre todo en aplicaciones con una carga de trabajo irregular. En el grupo de investigación <em>“Parallel Programming Models and Compilers”</em> del Departamento de Arquitectura de Computadores de la Universidad de Málaga se ha abordado este problema desde hace algunos años. En este tiempo han propuesto distintas plantillas C++ basadas en Intel TBB [17], así como una variedad de planificadores que se encargan de distribuir la carga entre la CPU y la GPU (o más recientemente también la FPGA).</p>
+    <p>Desde que se democratizaron las arquitecturas <em>multicore</em> a finales de la primera década de este siglo, se puso de manifiesto la importancia de adaptar (paralelizar) las aplicaciones para que puedan sacar el máximo partido de estas arquitecturas. Más recientemente se han complicado aún más los procesadores de las plataformas de computación ya que han incorporado diversos aceleradores, más prominentemente, unidades gráficas o GPUs (llegando a que 9 de cada 10 PCs integren CPU y GPU en el mismo silicio como dispositivos APU). Es en la implementación de aplicaciones para estas modernas arquitecturas heterogéneas donde surge la necesidad de facilitar a los desarrolladores el aprovechamiento óptimo de los distintos recursos de procesamiento.</p>
+    <p>El <em>framework</em> <code>oneAPI</code> [9] de Intel (próxima generación de las librerías de paralelización que soporta mejoras en legibilidad, eficiencia y simplicidad en la programación de aplicaciones heterogéneas) surge como una solución que extiende el lenguaje C++ y simplifica el mapeo de las distintas tareas en que se puede descomponer una aplicación sobre una arquitectura paralela heterogénea (con CPUs, GPUs y FPGAs).</p>
+    <p>Dentro de <code>oneAPI</code> encontramos la librería <code>oneTBB</code> [10] de Intel (<em>Threading Building Blocks</em>), implementada sobre el lenguaje C++. Dicha abstracción libera al programador de la necesidad de gestionar detalles de bajo nivel (gestión de <em>threads</em>, tareas, sincronización, etc.), permitiendo que se preocupe solamente de descomponer las funcionalidades de su aplicación en tareas sencillas que se ejecutarán de forma dinámica y balanceada, empleando el algoritmo de planificación subyacente <em>work-stealing</em>. La librería <code>oneTBB</code> arranca un número configurable de hebras de ejecución, que por defecto será igual al número de núcleos de proceso de la unidad de computación, y balanceará la carga mediante el planificador de <em>work-stealing</em> integrado.</p>
+    <p>Aunque este modelo puede ser eficaz, frecuentemente debemos aprovechar no solo una unidad de computación, sino CPU y GPU de forma simultánea para poder alcanzar los niveles de consumo de energía o tiempo deseados. Dicho balanceo entre las unidades de proceso se complica en la medida que los distintos dispositivos exhiben diferentes capacidades computacionales y los algoritmos mapean de forma diferente en las distintas unidades de computación. En el grupo de investigación <em>“Parallel Programming Models and Compilers”</em> del Departamento de Arquitectura de Computadores de la Universidad de Málaga han propuesto un algoritmo de planificación y particionamiento adaptativo de bucles paralelos denominado <strong>LogFit</strong> (<em>Logarithmic Fitting</em>) [8], que proporciona de forma dinámica un rango óptimo de iteraciones del bucle para ser ejecutado en GPU, así como para las CPUs, evitando que alguno de los procesadores quede sobrecargado o a la espera de datos.</p>
+    <p>Este algoritmo fue implementado inicialmente en un <em>template</em> de alto nivel (<code>Heterogeneous Parallel_For</code>) usando el <em>template</em> <code>pipeline</code> de TBB para la gestión de tareas y OpenCL [5] para la ejecución de <em>kernels</em> en GPU. Durante las últimas versiones de TBB, Intel ha proporcionado soporte a la ejecución de tareas OpenCL mediante <code>opencl_node</code> [13] dentro de <code>flow_graph</code>. Por otro lado, usando el lenguaje DPC++ de <code>oneAPI</code>, podemos simplificar el desarrollo del código que se ejecuta en GPU bajo el paradigma de fuente única: el programador escribe directamente en C++ e incluye en el mismo fichero el código de CPU y el <em>kernel</em> de GPU.</p>
+    <p>Con todo esto, este trabajo pretende implementar el algoritmo de planificación LogFit en un <em>template</em> <code>parallel_for</code> de alto nivel utilizando las nuevas características de <code>oneAPI</code> disponibles:</p>
+    <ol>
+      <li value="1">El <code>opencl_node</code> de <code>flow_graph</code>.</li>
+      <li value="2">El modelo de programación DPC++ / SYCL que evita el uso de OpenCL explícito.</li>
+    </ol>
+    <p>Comúnmente, el cómputo en paralelo requiere de creación de hebras, orquestación de flujos de ejecución y protección ante manipulaciones no deseadas de la memoria compartida. Nuestra implementación delega en <code>oneTBB</code> la gestión de concurrencia en arquitecturas <em>multicore</em> heterogéneas (MPSoC), diseñando un grafo de alto nivel con nodos específicos para CPU y GPU y dejando al usuario únicamente la codificación del cuerpo del bucle en C++ y en OpenCL o DPC++.</p>
+    <h3 id="loc-5">1.2. Objetivos</h3>
+    <p>El TFG consiste en el desarrollo e implementación de un <em>template</em> de alto nivel empleando <code>oneAPI</code> de Intel que permita la ejecución de bucles paralelos de forma heterogénea (<code>Heterogeneous Parallel_For</code>) basado en el algoritmo LogFit y usando primero <code>flow_graph</code> con soporte de nodos OpenCL, y luego DPC++ para prescindir del lenguaje OpenCL y programar los dispositivos aceleradores en C++.</p>
+    <p>En el caso de utilizar <code>opencl_node</code>, se crea un <code>flow_graph</code> que reemplaza al <code>pipeline</code> de la implementación original y todo el código de soporte OpenCL por nodos OpenCL del grafo. En DPC++ se conserva tanto una versión <code>pipeline</code> como una versión <code>flow_graph</code>, modificando las estructuras de datos para utilizar punteros USM (<em>Unified Shared Memory</em>) y adaptando el planificador para aceptar <em>kernels</em> DPC++.</p>
+    <p>El proceso seguido para alcanzar estos objetivos comprende:</p>
+    <ul>
+      <li><strong>Revisión bibliográfica y documentación</strong> de Intel <code>oneTBB</code>, <code>oneAPI</code>, <code>flow_graph</code> (<code>opencl_node</code>) y DPC++ / SYCL.</li>
+      <li><strong>Estudio del planificador existente</strong> basado en <code>pipeline</code> sobre TBB para analizar el orden de ejecución y propagación de <em>tokens</em>.</li>
+      <li><strong>Re-implementación usando <code>flow_graph</code></strong> con soporte de nodos OpenCL acoplado al algoritmo LogFit.</li>
+      <li><strong>Re-implementación usando DPC++ / SYCL</strong> tanto sobre <code>flow_graph</code> (<code>OneApiScheduler</code>) como sobre <code>pipeline</code> (<code>OnePipelineScheduler</code>), eliminando la necesidad de OpenCL.</li>
+      <li><strong>Evaluación experimental</strong> en una plataforma Intel Core con GPU integrada, comparando rendimiento y simplicidad de uso.</li>
+      <li><strong>Extracción de resultados y conclusiones</strong>, ponderando rendimiento, sobrecarga de abstracción y programabilidad.</li>
+    </ul>
+    <h3 id="loc-6">1.3. Resultados esperados</h3>
+    <p>A priori, prevemos una ligera pérdida de eficiencia en el rendimiento en ciertos escenarios como resultado de la capa de abstracción que <code>Flow Graph</code> y <code>oneAPI</code> aportan a la ejecución de <em>kernels</em> en GPU. No obstante, cabe esperar una reducción sustancial en la complejidad asociada al uso del <em>template</em> nuevo frente al <code>Heterogeneous Parallel_For</code> original al no requerir manejo explícito de estructuras de datos complejas de OpenCL, ni menos aún en <code>oneAPI</code>, donde prescindimos de OpenCL completamente.</p>
+    <p>En el caso de <code>flow_graph</code>, cada invocación de <code>opencl_node</code> requiere llamadas internas de librería (selector de dispositivo, comunicación entre puertos adyacentes y gestión de <em>callbacks</em>), cuya repercusión práctica analizaremos experimentalmente.</p>
+    <h3 id="loc-7">1.4. Estructura de la memoria</h3>
+    <p>La presente memoria consta de cinco capítulos:</p>
+    <ul>
+      <li><strong>Capítulo 2 (Tecnologías):</strong> Visión general de C++ moderno, OpenCL, Intel <code>oneTBB</code> (<code>flow_graph</code> y <code>opencl_node</code>) e interfaz <code>oneAPI</code> (SYCL, DPC++, USM, Level Zero).</li>
+      <li><strong>Capítulo 3 (Ejecución heterogénea de bucles paralelos):</strong> Especificación del problema, algoritmo LogFit, adaptación a <code>Flow Graph</code> (<code>GraphScheduler</code>) y extensión a <code>oneAPI</code> (<code>OneApiScheduler</code> y <code>OnePipelineScheduler</code>), junto con el patrón factoría con SFINAE.</li>
+      <li><strong>Capítulo 4 (Resultados experimentales):</strong> Comparativa cuantitativa con el <em>benchmark</em> Barnes-Hut (solo CPU, solo GPU y CPU+GPU), análisis de contención en <code>opencl_node</code> y métricas de complejidad ciclomática y esfuerzo de programación (C3MS).</li>
+      <li><strong>Capítulo 5 (Conclusiones y líneas futuras):</strong> Síntesis de resultados, modularización, soporte de nuevos aceleradores (FPGAs, NPUs) y convergencia hacia futuros estándares de C++.</li>
+    </ul>
+    <h2 id="loc-8">2. Tecnologías</h2>
+    <h3 id="loc-9">2.1. Lenguaje de programación C++</h3>
+    <p>Para el desarrollo de este TFG se ha utilizado el lenguaje de programación C++ en sus estándares modernos: C++14 (empleado mayoritariamente por <code>oneTBB</code> [11]), C++11 [6] (<code>flow_graph</code>) y C++17 (DPC++ [3]). C++ combina prestaciones cercanas al hardware, abstracción a coste cero (<em>zero-cost abstractions</em>), <em>composability</em> y separación de intereses (<em>separation of concerns</em>).</p>
+    <p>Frente a C, C++ introduce clases, métodos y encapsulación de estado, manteniendo la compilación multiplataforma sobre x86, x64 o ARM y múltiples sistemas operativos (Linux, Windows, macOS). En nuestras pruebas experimentales utilizamos Linux sobre arquitectura x86 debido a su disponibilidad, herramientas de monitorización y soporte óptimo de compilación para <code>oneTBB</code>.</p>
+    <pre class="code-block"><code class="language-cpp">// Comparación Hola Mundo: C++ (arriba) vs C (abajo) — Figura 2
+#include &lt;iostream>
+int main() {
+    std::cout &lt;&lt; "Hola Mundo." &lt;&lt; std::endl;
+    return 0;
+}
+
+#include &lt;stdio.h>
+int main() {
+    printf("Hola Mundo.\n");
+    return 0;
+}</code></pre>
+    <p>Entre las características clave de C++11 empleadas en nuestra librería destacan:</p>
+    <ul>
+      <li><strong>Templates genéricos y programación con funtores</strong> (Figura 3): permiten parametrizar algoritmos y planificadores sobre tipos arbitrarios (<code>struct</code>, <code>class</code> o tipos base) resueltos en tiempo de compilación.</li>
+      <li><strong>Expresiones lambda</strong> (Figura 4): funciones anónimas con captura de contexto utilizadas en los cuerpos de nodos de <code>flow_graph</code> y en los <em>kernels</em> SYCL/DPC++.</li>
+      <li><strong>Inferencia de tipos (<code>auto</code>), inicialización uniforme con llaves y <code>nullptr</code></strong>, además de utilidades de metaprogramación en <code>&lt;type_traits></code> como <code>std::enable_if</code> [1].</li>
+    </ul>
+    <pre class="code-block"><code class="language-cpp">// Demostración de Template con funtores en C++ — Figura 3
+#include &lt;iostream>
+
+template&lt;typename TipoNumero>
+struct Punto {
+    TipoNumero x, y;
+};
+
+struct PintarPunto {
+    template&lt;typename TipoNumero>
+    void operator()(Punto&lt;TipoNumero> pto) {
+        auto x{pto.x};
+        TipoNumero y{pto.y};
+        std::cout &lt;&lt; "Coordenada X:" &lt;&lt; x &lt;&lt; std::endl
+                  &lt;&lt; "Coordenada Y:" &lt;&lt; y &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    Punto&lt;int> puntoEntero{-1, 1};
+    Punto&lt;double> puntoReal{-0.5, 0.5};
+    PintarPunto pintarPunto;
+    pintarPunto(puntoEntero);
+    pintarPunto&lt;double>(puntoReal);
+    return 0;
+}</code></pre>
+    <pre class="code-block"><code class="language-cpp">// Demostración de función lambda en C++ — Figura 4
+#include &lt;iostream>
+
+struct Vector {
+    double x, y;
+};
+
+int main() {
+    Vector ejemplo{2, -3};
+    auto modulo = [](Vector v) {
+        return (v.x * v.x) + (v.y * v.y);
+    };
+    auto unitarioDe = [modulo](Vector v) {
+        Vector unitario{v.x / modulo(v), v.y / modulo(v)};
+        return unitario;
+    };
+    std::cout &lt;&lt; "Modulo: " &lt;&lt; modulo(ejemplo) &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+    <h3 id="loc-10">2.2. Computación en GPU con OpenCL</h3>
+    <p>Para realizar computación heterogénea necesitamos coordinar un procesador común (CPU) y un acelerador gráfico (GPU). La librería OpenCL [5] actúa como interfaz estándar bajo un paradigma maestro-trabajador. Un programa OpenCL se articula en cuatro componentes fundamentales:</p>
+    <ol>
+      <li value="1"><strong>Modelo de plataforma</strong>: abstrae los dispositivos accesibles bajo un determinado <em>driver</em>.</li>
+      <li value="2"><strong>Modelo de ejecución</strong>: define cómo se traslada la concurrencia al hardware físico mediante contextos, colas de comandos, <em>work-groups</em> (WG) y <em>work-items</em> (WI).</li>
+      <li value="3"><strong>Kernel de ejecución</strong>: rutina paralela escrita en OpenCL C que ejecuta cada WI.</li>
+      <li value="4"><strong>Modelo de memoria</strong>: abstrae las memorias global, local, constante y privada mediante estructuras como <code>buffer</code> [12], imágenes y <code>pipe</code> (FIFO).</li>
+    </ol>
+    <h4 id="loc-11">2.2.1. Plataforma y dispositivo</h4>
+    <p>Un dispositivo OpenCL está compuesto por unidades de cómputo (<em>compute units</em>) y éstas por elementos de procesamiento (<em>processing elements</em>). En tiempo de ejecución, la aplicación debe descubrir las plataformas disponibles mediante <code>clGetPlatformIDs</code> y enumerar sus dispositivos mediante <code>clGetDeviceIDs</code>:</p>
+    <pre class="code-block"><code class="language-cpp">// Interfaz de selección de plataforma y dispositivo en OpenCL — Figura 6
+cl_int clGetPlatformIDs(
+    cl_uint num_entries, cl_platform_id *platforms, cl_uint *num_platforms
+);
+
+cl_int clGetDeviceIDs(
+    cl_platform_id platform, cl_device_type device_type, cl_uint num_entries,
+    cl_device_id *devices, cl_uint *num_devices
+);</code></pre>
+    <h4 id="loc-12">2.2.2. Modelo de ejecución y programación del kernel</h4>
+    <p>Una vez seleccionados plataforma y dispositivo, se crea un <strong>contexto</strong> que coordina anfitrión (<em>host</em>) y dispositivos, gestión de memoria y colas de comandos (<em>command queues</em>). El trabajo enviado a la GPU se divide en <em>work-groups</em> (WG) y éstos en <em>work-items</em> (WI), mapeados sobre las unidades de cómputo físicas. Los WI pertenecientes al mismo WG comparten espacio de memoria local y primitivas de sincronización.</p>
+    <h4 id="loc-13">2.2.3. Implicaciones del NDRange</h4>
+    <p>El espacio de índices se define mediante un <code>NDRange</code> (<em>N-Dimensional Range</em>) de hasta tres dimensiones. Por ejemplo, para sumar un vector unidimensional el <code>NDRange</code> toma la forma <code>{size_vector, 1, 1}</code>, mientras que para matrices bidimensionales será <code>{size_dim1, size_dim2, 1}</code>. A partir de OpenCL 2.0 no es obligatorio especificar explícitamente el tamaño del WG, propiedad aprovechada por <code>oneTBB</code> al requerir únicamente el <code>NDRange</code> en la creación del <code>opencl_node</code>.</p>
+    <h4 id="loc-14">2.2.4. Modelo de memoria</h4>
+    <p>OpenCL define transferencias explícitas entre la memoria del anfitrión y las memorias del acelerador mediante <code>cl::Buffer</code> (<code>buffer</code> [12]), imágenes y colas FIFO (<code>pipe</code>), garantizando portabilidad entre fabricantes.</p>
+    <h3 id="loc-15">2.3. Librería Intel one Threading Building Blocks</h3>
+    <p>Intel <code>oneTBB</code> es una librería C++ multiplataforma basada en el modelo de tareas. En lugar de obligar al programador a gestionar hilos de sistema operativo, permite expresar la aplicación como un conjunto de tareas independientes que un planificador basado en <em>work-stealing</em> balancea dinámicamente entre los <em>workers</em>. Sus principales ventajas son:</p>
+    <ul>
+      <li><strong>Abstracción basada en tareas</strong> independiente del sistema operativo.</li>
+      <li><strong>Planificador <em>work-stealing</em></strong>: los hilos ociosos roban tareas de las colas de otros hilos.</li>
+      <li><strong>Paralelización a nivel de datos</strong> escalable automáticamente al número de núcleos.</li>
+      <li><strong>Interfaz genérica mediante plantillas C++</strong> e interoperabilidad con otras librerías.</li>
+    </ul>
+    <p>En <code>oneTBB 2020</code>, Intel incluye <code>flow_graph</code> junto con <code>opencl_node</code> [13], heredero de <code>streaming_node</code>, que permite invocar un <em>kernel</em> OpenCL pasando una tupla de argumentos de entrada y conectando puertos de salida hacia nodos sucesores sin gestionar manualmente la compilación del programa OpenCL ni las colas de comandos. Como limitación de su estado preliminar, el filtro por defecto se restringe a la primera plataforma OpenCL detectada por el sistema.</p>
+    <h4 id="loc-16">2.3.1. Flow Graph al detalle</h4>
+    <p>Para emplear <code>flow_graph</code> con soporte OpenCL incluimos <code>tbb/flow_graph_opencl_node.h</code> (activando <code>TBB_PREVIEW_FLOW_GRAPH_NODES</code> y <code>TBB_PREVIEW_FLOW_GRAPH_FEATURES</code>). Instanciamos un objeto <code>tbb::flow::graph</code>, creamos nodos (<code>function_node</code>, <code>join_node</code>, <code>split_node</code>, <code>opencl_node</code>), los conectamos mediante <code>make_edge</code>, disparamos el flujo inicial con <code>try_put()</code> y esperamos la finalización global con <code>wait_for_all()</code>.</p>
+    <figure class="thesis-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgMTUwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+DQogIDxkZWZzPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjM2I4MmY2Ii8+DQogICAgPC9tYXJrZXI+DQogICAgPG1hcmtlciBpZD0iYXJyb3ctZGFyayIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzQ3NTU2OSIvPg0KICAgIDwvbWFya2VyPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93LWFtYmVyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjZDk3NzA2Ii8+DQogICAgPC9tYXJrZXI+DQogIDwvZGVmcz4NCiAgPHJlY3Qgd2lkdGg9IjcyMCIgaGVpZ2h0PSIxNTAiIHJ4PSIxMCIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjZTJlOGYwIi8+DQogIDxyZWN0IHg9IjIwIiB5PSI1NSIgd2lkdGg9IjkwIiBoZWlnaHQ9IjM2IiByeD0iNiIgZmlsbD0iI2VmZjZmZiIgc3Ryb2tlPSIjOTNjNWZkIi8+DQogIDx0ZXh0IHg9IjY1IiB5PSI3OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzFlM2E4YSI+Ikp1YW4iPC90ZXh0Pg0KICA8bGluZSB4MT0iMTEwIiB5MT0iNzMiIHgyPSIxNzAiIHkyPSI3MyIgc3Ryb2tlPSIjM2I4MmY2IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+DQogIDxjaXJjbGUgY3g9IjIzMCIgY3k9IjczIiByPSI1NCIgZmlsbD0iI2Y1OWUwYiIgc3Ryb2tlPSIjZDk3NzA2IiBzdHJva2Utd2lkdGg9IjIiLz4NCiAgPHRleHQgeD0iMjMwIiB5PSI3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI2ZmZmZmZiI+aG9sYU11bmRvTm9kZTwvdGV4dD4NCiAgPGxpbmUgeDE9IjI4NCIgeTE9IjczIiB4Mj0iMzgwIiB5Mj0iNzMiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPg0KICA8dGV4dCB4PSIzMzIiIHk9IjYzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzM0MTU1Ij4iSG9sYSBKdWFuIjwvdGV4dD4NCiAgPGNpcmNsZSBjeD0iNDQwIiBjeT0iNzMiIHI9IjU0IiBmaWxsPSIjZjU5ZTBiIiBzdHJva2U9IiNkOTc3MDYiIHN0cm9rZS13aWR0aD0iMiIvPg0KICA8dGV4dCB4PSI0NDAiIHk9Ijc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjZmZmZmZmIj5jb25zb2xlT3V0Tm9kZTwvdGV4dD4NCiAgPGxpbmUgeDE9IjQ5NCIgeTE9IjczIiB4Mj0iNTcwIiB5Mj0iNzMiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPg0KICA8cmVjdCB4PSI1NzQiIHk9IjU1IiB3aWR0aD0iMTIyIiBoZWlnaHQ9IjM2IiByeD0iNiIgZmlsbD0iI2VmZjZmZiIgc3Ryb2tlPSIjOTNjNWZkIi8+DQogIDx0ZXh0IHg9IjYzNSIgeT0iNzgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMxZTNhOGEiPmNvbnRpbnVlX21zZzwvdGV4dD4NCjwvc3ZnPg==" width="720" height="150" style="display: block; width: 92%">
+      <figcaption>
+        <figcaption>Figura 1: Figura 9: Representación del grafo implementado en la Figura 10.</figcaption>
+      </figcaption>
+    </figure>
+    <pre class="code-block"><code class="language-cpp">// Ejemplo de un Hola mundo empleando TBB Flow Graph — Figura 10
+#define TBB_PREVIEW_FLOW_GRAPH_NODES 1
+#define TBB_PREVIEW_FLOW_GRAPH_FEATURES 1
+
+#include &lt;tbb/flow_graph.h>
+#include &lt;iostream>
+#include &lt;string>
+
+using namespace std;
+using namespace tbb;
+
+int main() {
+    flow::graph grafo;
+    flow::function_node&lt;string, string> holaMundoNode(
+        grafo, flow::unlimited,
+        [](string nombre) -> string { return "Hola " + nombre; }
+    );
+    flow::function_node&lt;string> consoleOutNode(
+        grafo, flow::unlimited,
+        [](string texto) { cout &lt;&lt; texto &lt;&lt; endl; }
+    );
+    flow::make_edge(holaMundoNode, consoleOutNode);
+    holaMundoNode.try_put("Juan");
+    grafo.wait_for_all();
+    return 0;
+}</code></pre>
+    <h4 id="loc-17">2.3.2. Opencl_node al detalle</h4>
+    <p>El comportamiento de <code>opencl_node</code> se controla mediante tres funtores/plantillas:</p>
+    <ul>
+      <li><code>DeviceFilter</code>: genera la lista de dispositivos compatibles de la primera plataforma.</li>
+      <li><code>Factory</code>: proporciona a <code>opencl_node</code> los dispositivos filtrados.</li>
+      <li><code>DeviceSelector</code>: selecciona en cada invocación qué dispositivo ejecutará el <em>kernel</em>.</li>
+    </ul>
+    <p>Inspirados en el capítulo 19 de <em>Pro TBB</em> [17], implementamos un <code>GpuDeviceSelector</code> que cachea el dispositivo GPU en la primera búsqueda para evitar el coste repetido de selección en cada chunk:</p>
+    <pre class="code-block"><code class="language-cpp">// DeviceSelector con caché de dispositivo (lib/lib/Helpers/Graph/DataStructures.cpp) — Figura 11
+struct GpuDeviceSelector {
+private:
+    bool firstTime = true;
+    tbb::flow::interface11::opencl_device device;
+public:
+    template&lt;typename DeviceFilter>
+    tbb::flow::opencl_device operator()(tbb::flow::opencl_factory&lt;DeviceFilter> &amp;f) {
+        if (this->firstTime) {
+            this->firstTime = false;
+            auto deviceIterator = std::find_if(
+                f.devices().cbegin(), f.devices().cend(),
+                [](const tbb::flow::opencl_device &amp;d) {
+                    return d.type() == CL_DEVICE_TYPE_GPU;
+                }
+            );
+            this->device = deviceIterator == f.devices().cend()
+                ? *f.devices().cbegin()
+                : *deviceIterator;
+        }
+        return this->device;
+    }
+};</code></pre>
+    <h3 id="loc-18">2.4. Interfaz oneAPI</h3>
+    <p>Intel <code>oneAPI</code> [14] evoluciona el modelo heterogéneo hacia una interfaz unificada basada en el compilador DPC++ y el estándar SYCL [16], permitiendo alojar en un <strong>único fichero fuente</strong> tanto el código del anfitrión (CPU) como los <em>kernels</em> de aceleradores (GPU, FPGA).</p>
+    <h4 id="loc-19">2.4.1. El compilador DPC++ y estándar SYCL</h4>
+    <p>Mientras <code>oneTBB</code> funciona como API C++ estándar pero exige ficheros <code>.cl</code> externos cuando usa <code>opencl_node</code>, <code>oneAPI</code> combina <code>oneTBB</code> con DPC++ para unificar compilación, selección de dispositivos y gestión de memoria.</p>
+    <h4 id="loc-20">2.4.2. SYCL</h4>
+    <p>SYCL es un estándar abierto basado en C++ con paradigma de fuente única [15]. El desarrollador crea una <code>cl::sycl::queue</code> asociada a un selector de dispositivo (<code>cpu_selector</code> o <code>gpu_selector</code>), encapsula datos en <code>buffer</code> con <code>accessor</code> o punteros compartidos, y envía trabajo mediante <code>queue.submit([&amp;](handler &amp;h){ ... })</code>.</p>
+    <pre class="code-block"><code class="language-cpp">// Ejemplo de programa simple en SYCL (Data Parallel C++, adaptado) — Figura 12
+constexpr int NUM = 16;
+#include &lt;CL/sycl.hpp>
+#include &lt;iostream>
+using namespace cl::sycl;
+
+int main() {
+    int data[NUM];
+    {
+        queue myGPUQueue{gpu_selector{}};
+        buffer&lt;int, 1> buf{data, range&lt;1>{NUM}};
+        myGPUQueue.submit([&amp;](handler &amp;h) {
+            auto writeResult = buf.get_access&lt;access::mode::discard_write>(h);
+            h.parallel_for&lt;class simple_test>(range&lt;1>{NUM}, [=](id&lt;1> idx) {
+                writeResult[idx] = idx[0];
+            });
+        });
+    }
+    for (int i = 0; i &lt; NUM; i++)
+        std::cout &lt;&lt; "data[" &lt;&lt; i &lt;&lt; "] = " &lt;&lt; data[i] &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+    <figure class="thesis-figure">
+      <table>
+        <tr>
+          <td><strong>Work Type</strong></td>
+          <td><strong>Handler class method</strong></td>
+          <td><strong>Summary</strong></td>
+        </tr>
+        <tr>
+          <td>Device code execution</td>
+          <td><code>single_task</code></td>
+          <td>Execute a single instance of a device function.</td>
+        </tr>
+        <tr>
+          <td>Device code execution</td>
+          <td><code>parallel_for</code></td>
+          <td>Launch device code with different combinations of work sizes.</td>
+        </tr>
+        <tr>
+          <td>Device code execution</td>
+          <td><code>parallel_for_work_group</code></td>
+          <td>Launch a kernel using hierarchical parallelism.</td>
+        </tr>
+        <tr>
+          <td>Explicit memory operation</td>
+          <td><code>copy</code></td>
+          <td>Copy data between locations specified by accessor, pointer, and/or <code>shared_ptr</code> as part of the DAG.</td>
+        </tr>
+        <tr>
+          <td>Explicit memory operation</td>
+          <td><code>update_host</code></td>
+          <td>Trigger update of host data backing of a buffer object.</td>
+        </tr>
+        <tr>
+          <td>Explicit memory operation</td>
+          <td><code>fill</code></td>
+          <td>Initialize data in a buffer to a specified value.</td>
+        </tr>
+      </table>
+      <figcaption>
+        <figcaption>Tabla 1: Tabla 1: Funciones de la clase <code>handler</code> (Data Parallel C++, adaptado).</figcaption>
+      </figcaption>
+    </figure>
+    <h4 id="loc-21">2.4.3. DPC++</h4>
+    <p>DPC++ (<em>Data Parallel C++</em>) extiende ISO C++ y Khronos SYCL incorporando <strong>Unified Shared Memory (USM)</strong>: un modelo unificado de memoria basado en punteros (<code>malloc_shared</code>, <code>malloc_device</code>, <code>malloc_host</code>) que permite compartir estructuras directamente entre el código C++ del host y los <em>kernels</em> de GPU sin necesidad de reescribir el código con <code>buffer</code> y <code>accessor</code>. Además, ofrece colas ordenadas y seguimiento de dependencias de tareas.</p>
+    <h4 id="loc-22">2.4.4. oneAPI al detalle</h4>
+    <p>Los componentes principales de <code>oneAPI</code> relevantes para este proyecto incluyen:</p>
+    <ul>
+      <li><strong>DPC++</strong>: lenguaje y compilador base de fuente única para CPUs, GPUs y FPGAs.</li>
+      <li><strong>oneDPL</strong>: biblioteca de algoritmos paralelos alineada con C++ STL para aceleradores.</li>
+      <li><strong>Level Zero</strong>: interfaz de bajo nivel para interactuar directamente con el hardware subyacente.</li>
+      <li><strong>oneTBB</strong>: librería de paralelismo de tareas y grafos de flujo sobre sistemas multiprocesador.</li>
+    </ul>
+    <h2 id="loc-23">3. Ejecución heterogénea de bucles paralelos</h2>
+    <h3 id="loc-24">3.1. Especificación del problema</h3>
+    <p>Nuestro objetivo es optimizar la ejecución heterogénea (CPU+GPU) de bucles paralelos <code>parallel_for</code> ocultando un planificador dinámico dentro de un <em>template</em> de alto nivel que reparta las iteraciones en bloques o <em>chunks</em> procesados simultáneamente por CPU y GPU. Para mantener una alta productividad del programador, el usuario únicamente debe especificar el rango de iteraciones, la rutina para un <em>chunk</em> en CPU y el <em>kernel</em> equivalente para GPU.</p>
+    <h3 id="loc-25">3.2. Heterogeneous Parallel_For</h3>
+    <p>La implementación de partida, basada en <code>tbb::pipeline</code>, exige al usuario compilar el <em>kernel</em> OpenCL y definir manualmente las estructuras de memoria compartida (<code>HBuffer</code> y <code>HTask</code>), además de integrar las medidas de rendimiento dentro de los filtros del <em>pipeline</em>. El control de concurrencia se realiza mediante <em>tokens</em>: tantos <em>tokens</em> de CPU como núcleos configurados y un <em>token</em> de GPU para evitar lanzar múltiples <em>kernels</em> concurrentes sobre la GPU.</p>
+    <pre class="code-block"><code class="language-cpp">// Esquema clásico basado en HTask y HBuffer — Figura 13
+#include "HTask.h"
+#include "HBuffer.h"
+using namespace hbb;
+
+class Body : public HTask {
+    HBuffer&lt;int> *buf_a;
+public:
+    Body(KernelInfo k, HBuffer&lt;int> *buf_a) : HTask(k), buf_a(buf_a) {}
+    void operatorCPU(int begin, int end) {
+        int *a = buf_a->getHostPtr(BUFF_RW);
+        for (int i = begin; i &lt; end; i++) a[i] = a[i] + 1;
+    }
+    void operatorGPU(int begin, int end) {
+        setKernelArg(0, sizeof(int), &amp;begin);
+        setKernelArg(1, sizeof(int), &amp;end);
+        setKernelArg(2, sizeof(BUFF), buf_a->getDevicePtr(BUFF_RW));
+        launchKernel(begin, end);
+    }
+};</code></pre>
+    <p>El algoritmo de particionado subyacente (<code>LogFit</code>) es totalmente reutilizable si se desacopla mediante una interfaz limpia, objetivo central de nuestra refactorización modular.</p>
+    <h4 id="loc-26">3.2.1. LogFit: Algoritmo de particionado</h4>
+    <p><strong>LogFit</strong> [8] encuentra dinámicamente el tamaño de <em>chunk</em> que maximiza el <em>throughput</em> de la GPU y balancea la carga con los <em>cores</em> de CPU, adaptándose a aplicaciones irregulares y variaciones de carga del sistema operativo. Opera en tres fases más una condición de parada (fase final):</p>
+    <ol>
+      <li value="1"><strong>Fase de exploración (<code>EXPLORATION</code>):</strong> comienza duplicando el tamaño de <em>chunk</em> (<code>nextGPUChk *= 2</code>, ignorando la primera transferencia H2D gracias a <code>#define H2D</code>) y midiendo el <em>throughput</em> de GPU hasta detectar el «codo» (<em>elbow condition</em>, pendiente inferior a <code>GPUSLOPE = 0.005</code>), tras lo cual verifica tres puntos (<code>ELBOW</code>) antes de pasar a fase estable.</li>
+      <li value="2"><strong>Fase estable (<code>STABLE</code>):</strong> toma cuatro puntos muestreados y ajusta una curva logarítmica de la forma <math><mi>𝑓</mi><mrow><mo>(</mo><mi>𝑥</mi><mo>)</mo></mrow><mo>=</mo><mi>𝑎</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">⋅</mo><mo form="prefix" lspace="0em" rspace="0em">ln</mo><mrow><mo>(</mo><mi>𝑥</mi><mo>)</mo></mrow><mo>+</mo><mi>𝑏</mi></math>. Emplea una recta tangente de referencia (<code>ref</code>) para calcular el siguiente tamaño de <em>chunk</em> óptimo en cada nueva muestra de <em>throughput</em>, incorporando una segunda oportunidad (<code>SECONDCHANCE</code>, <code>LogFitTHProfit = 0.9</code>) ante caídas puntuales.</li>
+      <li value="3"><strong>Fase final:</strong> cuando las iteraciones restantes caen por debajo del umbral (<code>CHKTHRESHOLD = 0.10</code> o no hay suficientes iteraciones para un chunk completo), decide asignar las iteraciones restantes a GPU, CPU o ambas para minimizar el tiempo de finalización.</li>
+    </ol>
+    <figure class="thesis-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3ODAgMzAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+DQogIDxkZWZzPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjM2I4MmY2Ii8+DQogICAgPC9tYXJrZXI+DQogICAgPG1hcmtlciBpZD0iYXJyb3ctZGFyayIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzQ3NTU2OSIvPg0KICAgIDwvbWFya2VyPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93LWFtYmVyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjZDk3NzA2Ii8+DQogICAgPC9tYXJrZXI+DQogIDwvZGVmcz4NCiAgPHJlY3Qgd2lkdGg9Ijc4MCIgaGVpZ2h0PSIzMDAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjZTJlOGYwIi8+DQogIDx0ZXh0IHg9IjM5MCIgeT0iMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPkxvZ0ZpdCBQYXJ0aXRpb25pbmcgRW5naW5lOiBTdGF0ZSBNYWNoaW5lICZhbXA7IExvZ2FyaXRobWljIFRocm91Z2hwdXQgTW9kZWw8L3RleHQ+DQoNCiAgPCEtLSBTdGF0ZSBCb3hlcyAtLT4NCiAgPHJlY3QgeD0iMzAiIHk9IjU1IiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjcyIiByeD0iOCIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2Utd2lkdGg9IjIiLz4NCiAgPHRleHQgeD0iMTEwIiB5PSI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFlM2E4YSI+MS4gRVhQTE9SQVRJT048L3RleHQ+DQogIDx0ZXh0IHg9IjExMCIgeT0iOTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMxZTQwYWYiPkRvdWJsZXMgY2h1bmsgc2l6ZSAoMngpPC90ZXh0Pg0KICA8dGV4dCB4PSIxMTAiIHk9IjExNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzNiODJmNiI+U2tpcHMgMXN0IEgyRCBzYW1wbGU8L3RleHQ+DQoNCiAgPHJlY3QgeD0iMjMwIiB5PSI1NSIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI3MiIgcng9IjgiIGZpbGw9IiNmZWYzYzciIHN0cm9rZT0iI2Q5NzcwNiIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjMwNSIgeT0iODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM5MjQwMGUiPjIuIEVMQk9XPC90ZXh0Pg0KICA8dGV4dCB4PSIzMDUiIHk9Ijk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjOTI0MDBlIj5SZS12ZXJpZmllcyAzIHBvaW50czwvdGV4dD4NCiAgPHRleHQgeD0iMzA1IiB5PSIxMTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiNiNDUzMDkiPlNsb3BlICZsdDsgR1BVU0xPUEU8L3RleHQ+DQoNCiAgPHJlY3QgeD0iNDIwIiB5PSI1NSIgd2lkdGg9IjE2NSIgaGVpZ2h0PSI3MiIgcng9IjgiIGZpbGw9IiNkY2ZjZTciIHN0cm9rZT0iIzE2YTM0YSIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjUwMiIgeT0iODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxNjY1MzQiPjMuIFNUQUJMRTwvdGV4dD4NCiAgPHRleHQgeD0iNTAyIiB5PSI5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzE1ODAzZCI+Rml0cyBmKHgpID0gYcK3bG4oeCkgKyBiPC90ZXh0Pg0KICA8dGV4dCB4PSI1MDIiIHk9IjExNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzE2YTM0YSI+U2Vjb25kLWNoYW5jZSBoeXN0ZXJlc2lzPC90ZXh0Pg0KDQogIDxyZWN0IHg9IjYyNSIgeT0iNTUiIHdpZHRoPSIxMjgiIGhlaWdodD0iNzIiIHJ4PSI4IiBmaWxsPSIjZjNlOGZmIiBzdHJva2U9IiM3YzNhZWQiIHN0cm9rZS13aWR0aD0iMiIvPg0KICA8dGV4dCB4PSI2ODkiIHk9IjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjNWIyMWI2Ij40LiBGSU5BTDwvdGV4dD4NCiAgPHRleHQgeD0iNjg5IiB5PSI5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzZkMjhkOSI+U3RvcCBDb25kaXRpb248L3RleHQ+DQogIDx0ZXh0IHg9IjY4OSIgeT0iMTE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN2MzYWVkIj5NaW4gZmluaXNoIHRpbWU8L3RleHQ+DQoNCiAgPGxpbmUgeDE9IjE5MCIgeTE9IjkxIiB4Mj0iMjI4IiB5Mj0iOTEiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPg0KICA8bGluZSB4MT0iMzgwIiB5MT0iOTEiIHgyPSI0MTgiIHkyPSI5MSIgc3Ryb2tlPSIjZDk3NzA2IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyb3ctYW1iZXIpIi8+DQogIDxsaW5lIHgxPSI1ODUiIHkxPSI5MSIgeDI9IjYyMyIgeTI9IjkxIiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnJvdy1kYXJrKSIvPg0KDQogIDwhLS0gQ3VydmUgY2hhcnQgYm90dG9tIC0tPg0KICA8cmVjdCB4PSIzMCIgeT0iMTUwIiB3aWR0aD0iNzIzIiBoZWlnaHQ9IjEzMiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2NiZDVlMSIvPg0KICA8bGluZSB4MT0iODAiIHkxPSIyNjIiIHgyPSI0MzAiIHkyPSIyNjIiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCiAgPGxpbmUgeDE9IjgwIiB5MT0iMjYyIiB4Mj0iODAiIHkyPSIxNjgiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCiAgPHRleHQgeD0iNDIiIHk9IjIxNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzNDE1NSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDQyIDIxNSkiPlRocm91Z2hwdXQ8L3RleHQ+DQogIDx0ZXh0IHg9IjI1NSIgeT0iMjc2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzM0MTU1Ij5DaHVuayBTaXplIChsb2ctZml0dGVkKTwvdGV4dD4NCg0KICA8IS0tIExvZ2FyaXRobWljIGN1cnZlIC0tPg0KICA8cGF0aCBkPSJNIDg1IDI1NiBRIDEzMCAxOTAgMjIwIDE4MyBUIDQyMCAxNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4NCiAgPCEtLSBUYW5nZW50IC8gcmVmIHNsb3BlIC0tPg0KICA8bGluZSB4MT0iMTg1IiB5MT0iMTkyIiB4Mj0iMzY1IiB5Mj0iMTY5IiBzdHJva2U9IiNkYzI2MjYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtZGFzaGFycmF5PSI1LDQiLz4NCiAgPCEtLSBTYW1wbGUgcG9pbnRzIC0tPg0KICA8Y2lyY2xlIGN4PSI5NSIgY3k9IjI0MiIgcj0iMy41IiBmaWxsPSIjMjU2M2ViIi8+DQogIDxjaXJjbGUgY3g9IjEyMCIgY3k9IjIxNSIgcj0iMy41IiBmaWxsPSIjMjU2M2ViIi8+DQogIDxjaXJjbGUgY3g9IjE2NSIgY3k9IjE5MyIgcj0iMy41IiBmaWxsPSIjMjU2M2ViIi8+DQogIDxjaXJjbGUgY3g9IjI0MCIgY3k9IjE4MiIgcj0iNCIgZmlsbD0iI2RjMjYyNiIvPg0KICA8dGV4dCB4PSIyNDgiIHk9IjE5OCIgZm9udC1zaXplPSIxMCIgZmlsbD0iI2RjMjYyNiIgZm9udC13ZWlnaHQ9IjYwMCI+RWxib3cgcG9pbnQ8L3RleHQ+DQoNCiAgPCEtLSBMZWdlbmQgLyBGb3JtdWxhIGJveCAtLT4NCiAgPHRleHQgeD0iNDY1IiB5PSIxODIiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPkxvZ2FyaXRobWljIEZpdHRpbmcgRXF1YXRpb248L3RleHQ+DQogIDx0ZXh0IHg9IjQ2NSIgeT0iMjA0IiBmb250LXNpemU9IjEyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMWU0MGFmIj5mKHgpID0gYSDCtyBsbih4KSArIGI8L3RleHQ+DQogIDx0ZXh0IHg9IjQ2NSIgeT0iMjI2IiBmb250LXNpemU9IjExIiBmaWxsPSIjMzM0MTU1Ij5SZWYgc2xvcGU6IHJlZiA9IGEgLyBDaChHX2kpPC90ZXh0Pg0KICA8dGV4dCB4PSI0NjUiIHk9IjI0NiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzNDE1NSI+TmV4dCBjaHVuazogQ2goR19pKzEpID0gYV9uZXcgLyBSZWY8L3RleHQ+DQogIDx0ZXh0IHg9IjQ2NSIgeT0iMjY2IiBmb250LXNpemU9IjExIiBmaWxsPSIjMzM0MTU1Ij5DUFUgY2h1bms6IHByb3BvcnRpb25hbCB0byBDUFVUaCAvIEdQVVRoPC90ZXh0Pg0KPC9zdmc+" width="780" height="300" style="display: block; width: 96%">
+      <figcaption>
+        <figcaption>Figura 2: Figuras 14 y 15: Máquina de estados del algoritmo LogFit y ajuste logarítmico del tamaño de <em>chunk</em>.</figcaption>
+      </figcaption>
+    </figure>
+    <h3 id="loc-27">3.3. Adaptación a Flow Graph</h3>
+    <p>En lugar de usar <code>tbb::pipeline</code>, diseñamos <code>GraphScheduler</code> sobre <code>tbb::flow::graph</code> con cuatro nodos, recibiendo el número de CPUs y GPUs, el rango total de iteraciones, el cuerpo heredado de <code>IGraphBody</code> y una instancia de <code>IEngine</code> (<code>LogFitEngine</code>).</p>
+    <h4 id="loc-28">3.3.1. Uso y funcionamiento</h4>
+    <p>Para simplificar el uso al desarrollador sin exponer la mecánica interna de <code>oneTBB</code>, el usuario define:</p>
+    <ul>
+      <li>Sus tipos de datos (<code>t_index</code>, <code>dim_range</code>, <code>buffer_f</code>, <code>type_gpu_node</code>).</li>
+      <li>Una clase que hereda de <code>IGraphBody</code> implementando <code>OperatorCPU(begin, end)</code>, <code>GetGPUArgs(t_index)</code>, <code>GetVsize()</code> y <code>GetNDRange()</code>.</li>
+      <li>El fichero fuente <code>.cl</code> del <em>kernel</em> OpenCL, cuyo primer argumento debe ser obligatoriamente la estructura <code>t_index</code>.</li>
+    </ul>
+    <h4 id="loc-29">3.3.2. Ejemplo de uso</h4>
+    <p>A continuación se muestran las estructuras reales y la implementación para la suma de dos vectores (<code>TriaddGraphBody</code>):</p>
+    <pre class="code-block"><code class="language-cpp">// TriaddGraphDataStructures.h — Figura 16
+using t_index = struct _t_index { int begin, end; };
+using buffer_f = tbb::flow::opencl_buffer&lt;cl_float>;
+using dim_range = std::vector&lt;size_t>;
+using type_gpu_node = tbb::flow::tuple&lt;t_index, buffer_f, buffer_f, buffer_f>;</code></pre>
+    <pre class="code-block"><code class="language-cpp">// TriaddGraphBody.h (extracto real del repositorio) — Figura 17
+class TriaddGraphBody : public IGraphBody&lt;dim_range, t_index, buffer_f, buffer_f, buffer_f> {
+public:
+    size_t vsize;
+    dim_range ndRange;
+    buffer_f Adevice, Bdevice, Cdevice;
+    std::vector&lt;float> Chost;
+
+    void OperatorCPU(int begin, int end) {
+        auto size{end - begin};
+        auto asub{Adevice.subbuffer(begin, size)};
+        auto bsub{Bdevice.subbuffer(begin, size)};
+        for (int i = 0; i &lt; size; i++) {
+            Chost[begin + i] = asub[i] + bsub[i];
+        }
+    }
+
+    type_gpu_node GetGPUArgs(t_index indexes) {
+        return std::make_tuple(indexes, Adevice, Bdevice, Cdevice);
+    }
+
+    int GetVsize() { return vsize; }
+    dim_range GetNDRange() { return ndRange; }
+};</code></pre>
+    <pre class="code-block"><code class="language-c">// Kernel OpenCL (triaddPipelineSample.cl) — Figura 18
+typedef struct {
+    int begin, end;
+} t_index;
+
+__kernel void sample(t_index indexes, __global float *Adevice,
+                     __global float *Bdevice, __global float *Cdevice) {
+    int idx = get_global_id(0) + indexes.begin;
+    if (idx >= indexes.end) return;
+    Cdevice[idx] = Adevice[idx] + Bdevice[idx];
+}</code></pre>
+    <pre class="code-block"><code class="language-cpp">// Función main para Flow Graph — Figura 19
+int main(int argc, char **argv) {
+    Params p = ConsoleUtils::parseArgs(argc, argv);
+    auto logFitEngine{new LogFitEngine(p.numcpus, p.numgpus, 1, 1)};
+    auto body{new TriaddGraphBody()};
+    GraphScheduler&lt;LogFitEngine, TriaddGraphBody, t_index, buffer_f, buffer_f, buffer_f>
+        logFitGraphScheduler(p, *body, *logFitEngine);
+    logFitGraphScheduler.StartParallelExecution();
+    delete(body);
+    delete(logFitEngine);
+    return EXIT_SUCCESS;
+}</code></pre>
+    <h4 id="loc-30">3.3.3. Implementación y diseño del grafo</h4>
+    <p>Nuestro grafo modela la ejecución paralela CPU+GPU mediante un grafo cíclico dirigido de cuatro nodos:</p>
+    <ol>
+      <li value="1"><code>processorSelectorNode</code> (<code>flow::serial</code>): recibe <em>tokens</em> (<code>CPU</code> o <code>GPU</code>), consulta a <code>LogFitEngine</code> el siguiente tamaño de <em>chunk</em> y ejecuta <code>try_put()</code> sobre el nodo correspondiente sin aristas salientes directas.</li>
+      <li value="2"><code>cpuNode</code> (<code>flow::unlimited</code>): ejecuta <code>body.OperatorCPU(indexes.begin, indexes.end)</code>, mide tiempos con <code>tbb::tick_count</code> y devuelve el <em>token</em> <code>CPU</code> al selector.</li>
+      <li value="3"><code>gpuNode</code> (<code>tbb::flow::opencl_node</code>): compila/carga el <em>kernel</em> OpenCL y lo ejecuta sobre el dispositivo GPU seleccionado por <code>GpuDeviceSelector</code>.</li>
+      <li value="4"><code>gpuCallbackReceiver</code> (<code>flow::serial</code>): conectado al puerto de salida 0 (<code>flow::output_port&lt;0>(gpuNode)</code>), actúa como receptor de finalización de esta «caja negra» que es <code>opencl_node</code>. Al recibir el <code>t_index</code> devuelto en el puerto 0, detiene el cronómetro <code>stopGpu</code>, registra <code>engine.recordGPUTh(...)</code> y reinyecta el <em>token</em> <code>GPU</code> en <code>processorSelectorNode</code>.</li>
+    </ol>
+    <figure class="thesis-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMzYwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+DQogIDxkZWZzPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjM2I4MmY2Ii8+DQogICAgPC9tYXJrZXI+DQogICAgPG1hcmtlciBpZD0iYXJyb3ctZGFyayIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzQ3NTU2OSIvPg0KICAgIDwvbWFya2VyPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93LWFtYmVyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjZDk3NzA2Ii8+DQogICAgPC9tYXJrZXI+DQogIDwvZGVmcz4NCiAgPHJlY3Qgd2lkdGg9Ijc2MCIgaGVpZ2h0PSIzNjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjZTJlOGYwIi8+DQogIDx0ZXh0IHg9IjM4MCIgeT0iMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPkdyYXBoU2NoZWR1bGVyOiA0LU5vZGUgQ3ljbGljIEZsb3cgR3JhcGggKG9uZVRCQiArIG9wZW5jbF9ub2RlKTwvdGV4dD4NCiAgDQogIDwhLS0gTm9kZXMgLS0+DQogIDxlbGxpcHNlIGN4PSIxNjUiIGN5PSIxODUiIHJ4PSI5NSIgcnk9IjQ0IiBmaWxsPSIjMjU2M2ViIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMiIvPg0KICA8dGV4dCB4PSIxNjUiIHk9IjE4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+cHJvY2Vzc29yU2VsZWN0b3JOb2RlPC90ZXh0Pg0KICA8dGV4dCB4PSIxNjUiIHk9IjE5OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2RiZWFmZSI+Zmxvdzo6c2VyaWFsIChMb2dGaXQpPC90ZXh0Pg0KDQogIDxlbGxpcHNlIGN4PSI0MzAiIGN5PSI5NSIgcng9IjgyIiByeT0iNDAiIGZpbGw9IiMwZjc2NmUiIHN0cm9rZT0iIzBkOTQ4OCIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjQzMCIgeT0iOTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPmNwdU5vZGU8L3RleHQ+DQogIDx0ZXh0IHg9IjQzMCIgeT0iMTA4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjY2NmYmYxIj5mbG93Ojp1bmxpbWl0ZWQ8L3RleHQ+DQoNCiAgPGVsbGlwc2UgY3g9IjM4NSIgY3k9IjI2NSIgcng9IjgyIiByeT0iNDAiIGZpbGw9IiM3YzNhZWQiIHN0cm9rZT0iIzZkMjhkOSIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjM4NSIgeT0iMjYxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5ncHVOb2RlPC90ZXh0Pg0KICA8dGV4dCB4PSIzODUiIHk9IjI3OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2VkZTlmZSI+dGJiOjpmbG93OjpvcGVuY2xfbm9kZTwvdGV4dD4NCg0KICA8ZWxsaXBzZSBjeD0iNjIwIiBjeT0iMjY1IiByeD0iOTIiIHJ5PSI0MCIgZmlsbD0iI2I0NTMwOSIgc3Ryb2tlPSIjZDk3NzA2IiBzdHJva2Utd2lkdGg9IjIiLz4NCiAgPHRleHQgeD0iNjIwIiB5PSIyNjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPmdwdUNhbGxiYWNrUmVjZWl2ZXI8L3RleHQ+DQogIDx0ZXh0IHg9IjYyMCIgeT0iMjc4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjZmVmM2M3Ij5mbG93OjpzZXJpYWwgKHJlY29yZEdQVVRoKTwvdGV4dD4NCg0KICA8IS0tIERpc3BhdGNoIGRvdHRlZCBlZGdlcyAtLT4NCiAgPHBhdGggZD0iTSAyNDAgMTU1IEwgMzUyIDEwOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2I4MmY2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4NCiAgPHRleHQgeD0iMjc1IiB5PSIxMjIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMxZTQwYWYiPnRyeV9wdXQoaW5kZXhlcyk8L3RleHQ+DQoNCiAgPHBhdGggZD0iTSAyNDIgMjEyIEwgMzA4IDI0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2I4MmY2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4NCiAgPHRleHQgeD0iMjM1IiB5PSIyNTIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiM1YjIxYjYiPmRhdGFTdHJ1Y3R1cmVzOjp0cnlfcHV0KHR1cGxlKTwvdGV4dD4NCg0KICA8IS0tIFBvcnQgMCBlZGdlIC0tPg0KICA8cGF0aCBkPSJNIDQ2NyAyNjUgTCA1MjYgMjY1IiBmaWxsPSJub25lIiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnJvdy1kYXJrKSIvPg0KICA8dGV4dCB4PSI0OTYiIHk9IjI1NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzMzNDE1NSI+cG9ydCZsdDswJmd0OzwvdGV4dD4NCg0KICA8IS0tIFJldHVybiBlZGdlcyAtLT4NCiAgPHBhdGggZD0iTSA0MzAgNTUgQyAzMzAgMjIsIDE2NSA0MCwgMTY1IDEzOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDc1NTY5IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyb3ctZGFyaykiLz4NCiAgPHRleHQgeD0iMjcwIiB5PSI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzBmNzY2ZSI+dG9rZW46IENQVTwvdGV4dD4NCg0KICA8cGF0aCBkPSJNIDYyMCAzMDUgQyA2MjAgMzQ1LCAxNjUgMzQ1LCAxNjUgMjMxIiBmaWxsPSJub25lIiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnJvdy1kYXJrKSIvPg0KICA8dGV4dCB4PSIzOTIiIHk9IjM0MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iI2I0NTMwOSI+dG9rZW46IEdQVTwvdGV4dD4NCjwvc3ZnPg==" width="760" height="360" style="display: block; width: 95%">
+      <figcaption>
+        <figcaption>Figura 3: Figura 20: Esquema de la arquitectura de la solución basada en <code>flow_graph</code>.</figcaption>
+      </figcaption>
+    </figure>
+    <h4 id="loc-31">3.3.4. Implementación del GraphScheduler</h4>
+    <p>Para desacoplar algoritmo de particionado y estrategia de ejecución definimos las clases abstractas <code>IScheduler</code> (Figura 21) e <code>IEngine</code> (Figura 22):</p>
+    <pre class="code-block"><code class="language-cpp">// lib/lib/Interfaces/Schedulers/IScheduler.cpp — Figura 21
+class IScheduler {
+protected:
+    Params parameters;
+    tbb::tick_count startBench, stopBench, startCpu, stopCpu, startGpu, stopGpu;
+    double runtime;
+    IScheduler(Params p) : parameters{p} {}
+public:
+    virtual void StartParallelExecution() = 0;
+    void startTimeAndEnergy() { startBench = tbb::tick_count::now(); }
+    void endTimeAndEnergy() {
+        stopBench = tbb::tick_count::now();
+        runtime = (stopBench - startBench).seconds() * 1000;
+    }
+    void saveResultsForBench() { ConsoleUtils::saveResultsForBench(parameters, runtime); }
+    virtual void *getEngine() = 0;
+    virtual void *getBody() = 0;
+    virtual ~IScheduler() {}
+};</code></pre>
+    <pre class="code-block"><code class="language-cpp">// lib/lib/Interfaces/Engines/IEngine.cpp — Figura 22
+class IEngine {
+public:
+    virtual unsigned int getGPUChunk(unsigned int begin, unsigned int end) = 0;
+    virtual unsigned int getCPUChunk(unsigned int begin, unsigned int end) = 0;
+    virtual void recordGPUTh(unsigned int chunk, float time) = 0;
+    virtual void recordCPUTh(unsigned int chunk, float time) = 0;
+    virtual void reStart() = 0;
+    virtual ~IEngine() {}
+};</code></pre>
+    <p>Uno de los retos clave de C++11 en <code>GraphScheduler</code> es enviar los argumentos de <code>GetGPUArgs</code> a los puertos de entrada del <code>opencl_node</code>. Dado que <code>tbb::flow::tuple</code> no puede iterarse dinámicamente en tiempo de ejecución, implementamos <code>dataStructures::try_put</code> usando <strong>metaprogramación recursiva con <code>std::enable_if</code></strong> para desenrollar la tupla en tiempo de compilación puerto a puerto:</p>
+    <pre class="code-block"><code class="language-cpp">// Desenrollado de tuplas en tiempo de compilación (DataStructures.cpp) — Figura 27
+template&lt;std::size_t I = 0, typename ...Tg>
+inline typename std::enable_if&lt;I == sizeof...(Tg), void>::type
+try_put(tbb::flow::opencl_node&lt;tbb::flow::tuple&lt;Tg...>> *node,
+        tbb::flow::tuple&lt;Tg...> &amp;args) {}
+
+template&lt;std::size_t I = 0, typename ...Tg>
+inline typename std::enable_if&lt;I &lt; sizeof...(Tg), void>::type
+try_put(tbb::flow::opencl_node&lt;tbb::flow::tuple&lt;Tg...>> *node,
+        tbb::flow::tuple&lt;Tg...> &amp;args) {
+    auto t = tbb::flow::get&lt;I>(args);
+    tbb::flow::interface11::input_port&lt;I>(*node).try_put(t);
+    try_put&lt;I + 1, Tg...>(node, args);
+}</code></pre>
+    <pre class="code-block"><code class="language-cpp">// Inicialización de nodos y ejecución en GraphScheduler.cpp — Figuras 23-29
+cpuNode{graph, flow::unlimited, [&amp;](t_index indexes) -> ProcessorUnit {
+    startCpu = tick_count::now();
+    body.OperatorCPU(indexes.begin, indexes.end);
+    stopCpu = tick_count::now();
+    engine.recordCPUTh(indexes.end - indexes.begin, (stopCpu - startCpu).seconds());
+    return CPU;
+}},
+gpuNode{graph,
+        flow::opencl_program&lt;>(flow::opencl_program_type::SOURCE,
+                               parameters.openclFile).get_kernel(parameters.kernelName),
+        gpuSelector},
+gpuCallbackReceiver{graph, flow::serial, [&amp;](t_index indexes) -> ProcessorUnit {
+    stopGpu = tick_count::now();
+    engine.recordGPUTh(indexes.end - indexes.begin, (stopGpu - startGpu).seconds());
+    return GPU;
+}}</code></pre>
+    <h3 id="loc-32">3.4. Implementación en oneAPI</h3>
+    <p>Para la implementación en <code>oneAPI</code> adaptamos tanto el grafo (<code>OneApiScheduler</code>) como el <em>pipeline</em> (<code>OnePipelineScheduler</code>) sustituyendo OpenCL y sus manejadores por el paradigma de fuente única de DPC++/SYCL y punteros USM (<em>Unified Shared Memory</em>).</p>
+    <h4 id="loc-33">3.4.1. Uso y funcionamiento: Patrón Factoría con SFINAE</h4>
+    <p>Para unificar la instanciación y destrucción segura de planificadores, motores y cuerpos sin exponer punteros ni detalles internos al usuario, introducimos <code>HelperFactories::SchedulerFactory</code> apoyado en <code>std::enable_if</code> [1]. De este modo, incompatibilidades entre un <code>Scheduler</code> y un <code>Body</code> (por ejemplo, intentar pasar un <code>IGraphBody</code> a <code>OneApiScheduler</code>) se capturan en <strong>tiempo de compilación</strong>:</p>
+    <pre class="code-block"><code class="language-cpp">// lib/include/scheduler/SchedulerFactory.h — Figuras 30-33
+namespace HelperFactories {
+    struct SchedulerFactory {
+        template&lt;typename TScheduler, typename TEngine, typename TBody, typename ...Args>
+        static inline typename std::enable_if&lt;
+            std::is_same&lt;TScheduler, GraphScheduler&lt;TEngine, TBody, Args...>>::value &amp;&amp;
+            is_graph_body&lt;TBody>(), TScheduler *>::type
+        getInstance(Params p, TBody *body) {
+            auto engine{HelperFactories::EngineFactory::getInstance&lt;TEngine>(p.numcpus, p.numgpus, 1, 1)};
+            return new GraphScheduler&lt;TEngine, TBody, Args...>(p, *body, *engine);
+        }
+
+        template&lt;typename TScheduler, typename TEngine, typename TBody, typename ...Args>
+        static inline typename std::enable_if&lt;
+            std::is_same&lt;TScheduler, OneApiScheduler&lt;TEngine, TBody>>::value &amp;&amp;
+            std::is_base_of&lt;IOneApiBody, TBody>::value, TScheduler *>::type
+        getInstance(Params p, TBody *body) {
+            auto engine{HelperFactories::EngineFactory::getInstance&lt;TEngine>(p.numcpus, p.numgpus, 1, 1)};
+            return new OneApiScheduler&lt;TEngine, TBody>(p, *body, *engine);
+        }
+
+        template&lt;typename TScheduler, typename TEngine, typename TBody, typename ...Args>
+        static inline typename std::enable_if&lt;
+            std::is_same&lt;TScheduler, OnePipelineScheduler&lt;TEngine, TBody>>::value &amp;&amp;
+            std::is_base_of&lt;IOneApiBody, TBody>::value, TScheduler *>::type
+        getInstance(Params p, TBody *body) {
+            auto engine{HelperFactories::EngineFactory::getInstance&lt;TEngine>(p.numcpus, p.numgpus, 1, 1)};
+            return new OnePipelineScheduler&lt;TEngine, TBody>(p, *body, *engine);
+        }
+
+        template&lt;typename TScheduler, typename TEngine, typename TBody>
+        static inline void deleteInstance(TScheduler *instance) {
+            delete ((TBody*)instance->getBody());
+            HelperFactories::EngineFactory::deleteInstance&lt;TEngine>((TEngine*)instance->getEngine());
+            delete (instance);
+        }
+    };
+}</code></pre>
+    <h4 id="loc-34">3.4.2. Ejemplo de uso en oneAPI</h4>
+    <p>Con <code>SchedulerFactory</code>, el <code>main</code> es prácticamente idéntico para <code>OneApiScheduler</code> y <code>OnePipelineScheduler</code>, reutilizando exactamente el mismo <code>TriaddOneApiBody</code> basado en <code>malloc_shared</code> y <code>cl::sycl::queue</code>:</p>
+    <pre class="code-block"><code class="language-cpp">// mainTriaddOneApiGraph.cpp — Figura 34
+using MySchedulerType = OneApiScheduler&lt;LogFitEngine, TriaddOneApiBody>;
+
+int main(int argc, char **argv) {
+    Params p = ConsoleUtils::parseArgs(argc, argv);
+    size_t threadNum{p.numcpus + p.numgpus};
+    tbb::global_control gc{tbb::global_control::max_allowed_parallelism, threadNum};
+
+    auto logFitScheduler{HelperFactories::SchedulerFactory::getInstance&lt;
+        MySchedulerType, LogFitEngine, TriaddOneApiBody, std::vector&lt;double>
+    >(p, new TriaddOneApiBody())};
+
+    logFitScheduler->startTimeAndEnergy();
+    logFitScheduler->StartParallelExecution();
+    logFitScheduler->endTimeAndEnergy();
+    logFitScheduler->saveResultsForBench();
+
+    HelperFactories::SchedulerFactory::deleteInstance&lt;
+        MySchedulerType, LogFitEngine, TriaddOneApiBody
+    >(logFitScheduler);
+    return EXIT_SUCCESS;
+}</code></pre>
+    <h4 id="loc-35">3.4.3. IOneApiBody</h4>
+    <p>La clase abstracta <code>IOneApiBody</code> exige únicamente <code>OperatorCPU(int begin, int end)</code>, <code>OperatorGPU(int begin, int end)</code> y <code>GetVsize()</code>. Al usar punteros USM (<code>malloc_shared</code>), desaparece la duplicación de estructuras host/device y los ficheros <code>.cl</code> externos:</p>
+    <pre class="code-block"><code class="language-cpp">// TriaddOneApiBody.h (extracto) — Figura 35
+void OperatorCPU(int begin, int end) {
+    for (int i = begin; i &lt; end; i++) {
+        Chost[i] = A[i] + B[i];
+    }
+}
+
+void OperatorGPU(int begin, int end) {
+    using namespace cl::sycl;
+    size_t range_size = end - begin;
+    auto C = this->Cdevice, A = this->A, B = this->B;
+    gpu_queue.submit([&amp;](handler &amp;handler) {
+        handler.parallel_for(range&lt;1>{range_size}, id&lt;1>(begin), [=](id&lt;1> idx) {
+            if (idx >= end) return;
+            C[idx] = A[idx] + B[idx];
+        });
+    });
+    gpu_queue.wait();
+}</code></pre>
+    <h4 id="loc-36">3.4.4. OneApiScheduler</h4>
+    <p>Al eliminar <code>opencl_node</code> y reemplazarlo por un <code>flow::function_node</code> que invoca <code>body.OperatorGPU(indexes.begin, indexes.end)</code>, también desaparece la necesidad del nodo <code>gpuCallbackReceiver</code>, reduciendo el grafo a tres nodos: <code>processorSelectorNode</code>, <code>cpuNode</code> y <code>gpuNode</code>.</p>
+    <figure class="thesis-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgMzIwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+DQogIDxkZWZzPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjM2I4MmY2Ii8+DQogICAgPC9tYXJrZXI+DQogICAgPG1hcmtlciBpZD0iYXJyb3ctZGFyayIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzQ3NTU2OSIvPg0KICAgIDwvbWFya2VyPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93LWFtYmVyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjZDk3NzA2Ii8+DQogICAgPC9tYXJrZXI+DQogIDwvZGVmcz4NCiAgPHJlY3Qgd2lkdGg9IjcyMCIgaGVpZ2h0PSIzMjAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjZTJlOGYwIi8+DQogIDx0ZXh0IHg9IjM2MCIgeT0iMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPk9uZUFwaVNjaGVkdWxlcjogMy1Ob2RlIFNpbmdsZS1Tb3VyY2UgRmxvdyBHcmFwaCAoU1lDTCArIFVTTSk8L3RleHQ+DQoNCiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjE2NSIgcng9Ijk4IiByeT0iNDQiIGZpbGw9IiMyNTYzZWIiIHN0cm9rZT0iIzFkNGVkOCIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjE3MCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5wcm9jZXNzb3JTZWxlY3Rvck5vZGU8L3RleHQ+DQogIDx0ZXh0IHg9IjE3MCIgeT0iMTc4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjZGJlYWZlIj5mbG93OjpzZXJpYWwgKExvZ0ZpdCk8L3RleHQ+DQoNCiAgPGVsbGlwc2UgY3g9IjQ3MCIgY3k9Ijk1IiByeD0iOTUiIHJ5PSI0MCIgZmlsbD0iIzBmNzY2ZSIgc3Ryb2tlPSIjMGQ5NDg4IiBzdHJva2Utd2lkdGg9IjIiLz4NCiAgPHRleHQgeD0iNDcwIiB5PSI5MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+Y3B1Tm9kZTwvdGV4dD4NCiAgPHRleHQgeD0iNDcwIiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNjY2ZiZjEiPmJvZHkuT3BlcmF0b3JDUFUgKFVTTSk8L3RleHQ+DQoNCiAgPGVsbGlwc2UgY3g9IjQ3MCIgY3k9IjIzNSIgcng9Ijk1IiByeT0iNDAiIGZpbGw9IiM0ZjQ2ZTUiIHN0cm9rZT0iIzQzMzhjYSIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjQ3MCIgeT0iMjMxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5ncHVOb2RlPC90ZXh0Pg0KICA8dGV4dCB4PSI0NzAiIHk9IjI0OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2UwZTdmZiI+Ym9keS5PcGVyYXRvckdQVSAoU1lDTCBxdWV1ZSk8L3RleHQ+DQoNCiAgPHBhdGggZD0iTSAyNTIgMTQwIEwgMzc2IDEwNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2I4MmY2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4NCiAgPHRleHQgeD0iMzAyIiB5PSIxMTQiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMxZTQwYWYiPnRyeV9wdXQocmFuZ2UpPC90ZXh0Pg0KDQogIDxwYXRoIGQ9Ik0gMjUyIDE5MCBMIDM3NiAyMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI1LDQiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+DQogIDx0ZXh0IHg9IjMwMiIgeT0iMjI2IiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzczMGEzIj50cnlfcHV0KHJhbmdlKTwvdGV4dD4NCg0KICA8cGF0aCBkPSJNIDQ3MCA1NSBDIDM2MCAyMiwgMTcwIDQwLCAxNzAgMTE5IiBmaWxsPSJub25lIiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnJvdy1kYXJrKSIvPg0KICA8dGV4dCB4PSIzMTUiIHk9IjQ3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMGY3NjZlIj50b2tlbjogQ1BVPC90ZXh0Pg0KDQogIDxwYXRoIGQ9Ik0gNDcwIDI3NSBDIDM2MCAzMDgsIDE3MCAyOTAsIDE3MCAyMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93LWRhcmspIi8+DQogIDx0ZXh0IHg9IjMxNSIgeT0iMjk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjNDMzOGNhIj50b2tlbjogR1BVIChwYXNzaXZlIHdhaXQpPC90ZXh0Pg0KPC9zdmc+" width="720" height="320" style="display: block; width: 92%">
+      <figcaption>
+        <figcaption>Figura 4: Figura 36: Esquema de la arquitectura de la solución basada en <code>oneAPI</code> sobre <code>flow_graph</code>.</figcaption>
+      </figcaption>
+    </figure>
+    <pre class="code-block"><code class="language-cpp">// gpuNode en OneApiScheduler.cpp — Figura 38
+gpuNode{graph, flow::unlimited,
+    [&amp;](execution_range indexes) -> ProcessorUnit {
+        startGpu = tick_count::now();
+        body.OperatorGPU(indexes.begin, indexes.end);
+        stopGpu = tick_count::now();
+        engine.recordGPUTh(indexes.end - indexes.begin, (stopGpu - startGpu).seconds());
+        return GPU;
+    }
+}</code></pre>
+    <h4 id="loc-37">3.4.5. OnePipelineScheduler</h4>
+    <p>De forma análoga, <code>OnePipelineScheduler</code> conserva la estructura clásica de dos etapas (<code>SerialFilter</code> que genera <code>Bundle*</code> según LogFit y <code>ParallelFilter</code> que despacha a CPU o GPU), eliminando todo el código de compilación OpenCL, colas de comandos y gestión explícita de buffers. Cuando <code>numgpus &lt; 1</code>, delega directamente en <code>tbb::parallel_for</code> con <code>tbb::auto_partitioner()</code>.</p>
+    <figure class="thesis-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgMjMwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+DQogIDxkZWZzPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjM2I4MmY2Ii8+DQogICAgPC9tYXJrZXI+DQogICAgPG1hcmtlciBpZD0iYXJyb3ctZGFyayIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzQ3NTU2OSIvPg0KICAgIDwvbWFya2VyPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93LWFtYmVyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjZDk3NzA2Ii8+DQogICAgPC9tYXJrZXI+DQogIDwvZGVmcz4NCiAgPHJlY3Qgd2lkdGg9IjcyMCIgaGVpZ2h0PSIyMzAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjZTJlOGYwIi8+DQogIDx0ZXh0IHg9IjM2MCIgeT0iMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPk9uZVBpcGVsaW5lU2NoZWR1bGVyOiAyLVN0YWdlIG9uZVRCQiBQaXBlbGluZSAoU1lDTCArIFVTTSk8L3RleHQ+DQoNCiAgPGVsbGlwc2UgY3g9IjEzNSIgY3k9IjEyNSIgcng9Ijg1IiByeT0iMzgiIGZpbGw9IiMyNTYzZWIiIHN0cm9rZT0iIzFkNGVkOCIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjEzNSIgeT0iMTIxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5TZXJpYWxGaWx0ZXI8L3RleHQ+DQogIDx0ZXh0IHg9IjEzNSIgeT0iMTM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjZGJlYWZlIj5HZW5lcmF0ZXMgQnVuZGxlczwvdGV4dD4NCg0KICA8ZWxsaXBzZSBjeD0iMzY1IiBjeT0iMTI1IiByeD0iODgiIHJ5PSIzOCIgZmlsbD0iIzAyODRjNyIgc3Ryb2tlPSIjMDM2OWExIiBzdHJva2Utd2lkdGg9IjIiLz4NCiAgPHRleHQgeD0iMzY1IiB5PSIxMjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPlBhcmFsbGVsRmlsdGVyPC90ZXh0Pg0KICA8dGV4dCB4PSIzNjUiIHk9IjEzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2UwZjJmZSI+RGlzcGF0Y2hlcyBXb3JrZXJzPC90ZXh0Pg0KDQogIDxlbGxpcHNlIGN4PSI2MDAiIGN5PSI3OCIgcng9Ijc1IiByeT0iMzIiIGZpbGw9IiMwZjc2NmUiIHN0cm9rZT0iIzBkOTQ4OCIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjYwMCIgeT0iODMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPkNQVSBFeGVjdXRpb248L3RleHQ+DQoNCiAgPGVsbGlwc2UgY3g9IjYwMCIgY3k9IjE3MiIgcng9Ijc1IiByeT0iMzIiIGZpbGw9IiM0ZjQ2ZTUiIHN0cm9rZT0iIzQzMzhjYSIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogIDx0ZXh0IHg9IjYwMCIgeT0iMTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5HUFUgRXhlY3V0aW9uPC90ZXh0Pg0KDQogIDxsaW5lIHgxPSIyMjAiIHkxPSIxMjUiIHgyPSIyNzUiIHkyPSIxMjUiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPg0KICA8dGV4dCB4PSIyNDciIHk9IjExNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzMzNDE1NSI+QnVuZGxlKjwvdGV4dD4NCg0KICA8cGF0aCBkPSJNIDQ0NSAxMTAgTCA1MjQgODUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI1LDQiIG1hcmtlci1lbmQ9InVybCgjYXJyb3ctZGFyaykiLz4NCiAgPHBhdGggZD0iTSA0NDUgMTQwIEwgNTI0IDE2NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDc1NTY5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIgbWFya2VyLWVuZD0idXJsKCNhcnJvdy1kYXJrKSIvPg0KPC9zdmc+" width="720" height="230" style="display: block; width: 92%">
+      <figcaption>
+        <figcaption>Figura 5: Figura 39: Esquema de la arquitectura de la solución basada en <code>oneAPI</code> sobre <code>pipeline</code>.</figcaption>
+      </figcaption>
+    </figure>
+    <figure class="thesis-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzcwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+DQogIDxkZWZzPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjM2I4MmY2Ii8+DQogICAgPC9tYXJrZXI+DQogICAgPG1hcmtlciBpZD0iYXJyb3ctZGFyayIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzQ3NTU2OSIvPg0KICAgIDwvbWFya2VyPg0KICAgIDxtYXJrZXIgaWQ9ImFycm93LWFtYmVyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjZDk3NzA2Ii8+DQogICAgPC9tYXJrZXI+DQogIDwvZGVmcz4NCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzNzAiIHJ4PSIxMiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjZTJlOGYwIi8+DQogIDx0ZXh0IHg9IjQwMCIgeT0iMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPk1vZHVsYXIgTGlicmFyeSBDbGFzcyBBcmNoaXRlY3R1cmUgKFNGSU5BRSBGYWN0b3JpZXMgJmFtcDsgSW50ZXJmYWNlcyk8L3RleHQ+DQoNCiAgPCEtLSBGYWN0b3JpZXMgLS0+DQogIDxyZWN0IHg9IjI1IiB5PSI0NSIgd2lkdGg9IjIxMCIgaGVpZ2h0PSI2NiIgcng9IjYiIGZpbGw9IiNlZmY2ZmYiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCiAgPHRleHQgeD0iMTMwIiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFlM2E4YSI+SGVscGVyRmFjdG9yaWVzOjpTY2hlZHVsZXJGYWN0b3J5PC90ZXh0Pg0KICA8dGV4dCB4PSIxMzAiIHk9IjgxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMWU0MGFmIj5zdGQ6OmVuYWJsZV9pZiBnZXRJbnN0YW5jZSgpPC90ZXh0Pg0KICA8dGV4dCB4PSIxMzAiIHk9Ijk3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMWU0MGFmIj5kZWxldGVJbnN0YW5jZSgpPC90ZXh0Pg0KDQogIDxyZWN0IHg9IjI1IiB5PSIxMzUiIHdpZHRoPSIyMTAiIGhlaWdodD0iNTYiIHJ4PSI2IiBmaWxsPSIjZWZmNmZmIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+DQogIDx0ZXh0IHg9IjEzMCIgeT0iMTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWUzYThhIj5IZWxwZXJGYWN0b3JpZXM6OkVuZ2luZUZhY3Rvcnk8L3RleHQ+DQogIDx0ZXh0IHg9IjEzMCIgeT0iMTczIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMWU0MGFmIj5Mb2dGaXRFbmdpbmUgfCBEeW5hbWljRW5naW5lPC90ZXh0Pg0KDQogIDwhLS0gSW50ZXJmYWNlcyAtLT4NCiAgPHJlY3QgeD0iMjg1IiB5PSI0NSIgd2lkdGg9IjIxMCIgaGVpZ2h0PSI3MiIgcng9IjYiIGZpbGw9IiNmMGZkZjQiIHN0cm9rZT0iIzE2YTM0YSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCiAgPHRleHQgeD0iMzkwIiB5PSI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzE2NjUzNCI+Jmx0OyZsdDtpbnRlcmZhY2UmZ3Q7Jmd0OyBJU2NoZWR1bGVyPC90ZXh0Pg0KICA8dGV4dCB4PSIzOTAiIHk9IjgyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMTU4MDNkIj4rIFN0YXJ0UGFyYWxsZWxFeGVjdXRpb24oKSA9IDA8L3RleHQ+DQogIDx0ZXh0IHg9IjM5MCIgeT0iOTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMxNTgwM2QiPisgc3RhcnQvZW5kVGltZUFuZEVuZXJneSgpPC90ZXh0Pg0KDQogIDxyZWN0IHg9IjI4NSIgeT0iMTM1IiB3aWR0aD0iMjEwIiBoZWlnaHQ9Ijc4IiByeD0iNiIgZmlsbD0iI2YwZmRmNCIgc3Ryb2tlPSIjMTZhMzRhIiBzdHJva2Utd2lkdGg9IjEuNSIvPg0KICA8dGV4dCB4PSIzOTAiIHk9IjE1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzE2NjUzNCI+Jmx0OyZsdDtpbnRlcmZhY2UmZ3Q7Jmd0OyBJRW5naW5lPC90ZXh0Pg0KICA8dGV4dCB4PSIzOTAiIHk9IjE3MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzE1ODAzZCI+KyBnZXRHUFVDaHVuayAvIGdldENQVUNodW5rPC90ZXh0Pg0KICA8dGV4dCB4PSIzOTAiIHk9IjE4NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzE1ODAzZCI+KyByZWNvcmRHUFVUaCAvIHJlY29yZENQVVRoPC90ZXh0Pg0KICA8dGV4dCB4PSIzOTAiIHk9IjIwMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzE1ODAzZCI+KyByZVN0YXJ0KCk8L3RleHQ+DQoNCiAgPHJlY3QgeD0iMjg1IiB5PSIyMzUiIHdpZHRoPSIyMTAiIGhlaWdodD0iNTgiIHJ4PSI2IiBmaWxsPSIjZjBmZGY0IiBzdHJva2U9IiMxNmEzNGEiIHN0cm9rZS13aWR0aD0iMS41Ii8+DQogIDx0ZXh0IHg9IjM5MCIgeT0iMjU0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTY2NTM0Ij4mbHQ7Jmx0O2ludGVyZmFjZSZndDsmZ3Q7IElCb2R5PC90ZXh0Pg0KICA8dGV4dCB4PSIzOTAiIHk9IjI3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzE1ODAzZCI+KyBPcGVyYXRvckNQVShiZWdpbiwgZW5kKSA9IDA8L3RleHQ+DQoNCiAgPCEtLSBDb25jcmV0ZSBTY2hlZHVsZXJzIC0tPg0KICA8cmVjdCB4PSI1NDUiIHk9IjQyIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjgyIiByeD0iNiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjNDc1NTY5IiBzdHJva2Utd2lkdGg9IjEuNSIvPg0KICA8dGV4dCB4PSI2NjAiIHk9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5TY2hlZHVsZXJzIChJU2NoZWR1bGVyKTwvdGV4dD4NCiAgPHRleHQgeD0iNjYwIiB5PSI3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzMzNDE1NSI+R3JhcGhTY2hlZHVsZXIgKG9wZW5jbF9ub2RlKTwvdGV4dD4NCiAgPHRleHQgeD0iNjYwIiB5PSI5MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzMzNDE1NSI+T25lQXBpU2NoZWR1bGVyIChTWUNMIEdyYXBoKTwvdGV4dD4NCiAgPHRleHQgeD0iNjYwIiB5PSIxMDciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMzMzQxNTUiPk9uZVBpcGVsaW5lU2NoZWR1bGVyIHwgUGlwZWxpbmU8L3RleHQ+DQoNCiAgPCEtLSBDb25jcmV0ZSBFbmdpbmVzIC0tPg0KICA8cmVjdCB4PSI1NDUiIHk9IjE0MCIgd2lkdGg9IjIzMCIgaGVpZ2h0PSI1NiIgcng9IjYiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCiAgPHRleHQgeD0iNjYwIiB5PSIxNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlBhcnRpdGlvbiBFbmdpbmVzIChJRW5naW5lKTwvdGV4dD4NCiAgPHRleHQgeD0iNjYwIiB5PSIxNzgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMzMzQxNTUiPkxvZ0ZpdEVuZ2luZSB8IER5bmFtaWNFbmdpbmU8L3RleHQ+DQoNCiAgPCEtLSBDb25jcmV0ZSBCb2RpZXMgLS0+DQogIDxyZWN0IHg9IjU0NSIgeT0iMjE1IiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjEyNSIgcng9IjYiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCiAgPHRleHQgeD0iNjYwIiB5PSIyMzMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlVzZXIgQm9kaWVzIChJQm9keSBTdWJ0eXBlcyk8L3RleHQ+DQogIDx0ZXh0IHg9IjY2MCIgeT0iMjUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzM0MTU1Ij5JR3JhcGhCb2R5IC0mZ3Q7IFRyaWFkZCAvIEJhcm5lc0JvZHk8L3RleHQ+DQogIDx0ZXh0IHg9IjY2MCIgeT0iMjY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzM0MTU1Ij5JT25lQXBpQm9keSAtJmd0OyBUcmlhZGQgLyBCYXJuZXNPbmVBcGk8L3RleHQ+DQogIDx0ZXh0IHg9IjY2MCIgeT0iMjg2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzM0MTU1Ij5JUGlwZWxpbmVCb2R5IC0mZ3Q7IEJhcm5lc1BpcGVsaW5lQm9keTwvdGV4dD4NCiAgPHRleHQgeD0iNjYwIiB5PSIzMTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPkNvbXBpbGUtdGltZSB0eXBlIHRyYWl0czo8L3RleHQ+DQogIDx0ZXh0IHg9IjY2MCIgeT0iMzI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjN2MzYWVkIj5pc19ncmFwaF9ib2R5IHwgaXNfYmFzZV9vZjwvdGV4dD4NCg0KICA8IS0tIENvbm5lY3RvcnMgLS0+DQogIDxsaW5lIHgxPSIyMzUiIHkxPSI3OCIgeDI9IjI4MyIgeTI9Ijc4IiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPg0KICA8bGluZSB4MT0iMjM1IiB5MT0iMTYzIiB4Mj0iMjgzIiB5Mj0iMTYzIiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPg0KICA8bGluZSB4MT0iNDk1IiB5MT0iNzgiIHgyPSI1NDMiIHkyPSI3OCIgc3Ryb2tlPSIjNDc1NTY5IiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNhcnJvdy1kYXJrKSIvPg0KICA8bGluZSB4MT0iNDk1IiB5MT0iMTY4IiB4Mj0iNTQzIiB5Mj0iMTY4IiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93LWRhcmspIi8+DQogIDxsaW5lIHgxPSI0OTUiIHkxPSIyNjUiIHgyPSI1NDMiIHkyPSIyNjUiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3ctZGFyaykiLz4NCjwvc3ZnPg==" width="800" height="370" style="display: block; width: 96%">
+      <figcaption>
+        <figcaption>Figura 6: Figura 42: Diagrama de clases de la librería incluyendo los <em>bodies</em> para el <em>benchmark</em> Barnes-Hut.</figcaption>
+      </figcaption>
+    </figure>
+    <h2 id="loc-38">4. Resultados experimentales</h2>
+    <h3 id="loc-39">4.1. Introducción al benchmarking</h3>
+    <p>Las pruebas de rendimiento se han planteado enfrentando a los cuatro planificadores (<code>Pipeline</code>, <code>Flow Graph</code>, <code>oneAPI Graph</code> y <code>oneAPI Pipeline</code>) al mismo conjunto de datos y al mismo algoritmo de particionado (<code>LogFit</code>). Para ello utilizamos el <em>benchmark</em> gravitacional irregular de n-cuerpos <strong>Barnes-Hut</strong> [8] con <strong>100.000 cuerpos</strong> (100.000 iteraciones por paso temporal), ejecutando 5 repeticiones por configuración para evitar perturbaciones puntuales del sistema operativo.</p>
+    <p>La plataforma de pruebas cuenta con un procesador <strong>Intel Core i7-7700HQ</strong> (4 núcleos físicos, 8 hilos lógicos con <em>Hyper-Threading</em>) y una GPU integrada <strong>Intel HD Graphics 630</strong> (24 unidades de ejecución) compatible con OpenCL y <code>oneAPI</code>/DPC++.</p>
+    <h3 id="loc-40">4.2. Ejecución en solo CPU</h3>
+    <p>Partiendo de un único hilo de CPU como línea base (<code>12.962,7 ms</code> en el <code>Pipeline</code> original), evaluamos la escalabilidad desde 1 hasta 8 hilos de CPU (Tablas 2 y 3). A partir de 5 hilos la mejora se atenúa porque entran en juego los núcleos lógicos de <em>Hyper-Threading</em>. <code>Pipeline</code> y <code>oneAPI Pipeline</code> recortan décimas frente a los modelos <code>flow_graph</code> en ejecución solo-CPU gracias a <code>tbb::parallel_for</code> con <code>auto_partitioner</code>.</p>
+    <figure class="thesis-figure">
+      <table>
+        <tr>
+          <td><strong>Hilos CPU</strong></td>
+          <td><strong>Pipeline (ms)</strong></td>
+          <td><strong>Flow Graph (ms)</strong></td>
+          <td><strong>oneAPI Graph (ms)</strong></td>
+          <td><strong>oneAPI Pipeline (ms)</strong></td>
+        </tr>
+        <tr>
+          <td>1</td>
+          <td>12.962,70</td>
+          <td>12.806,00</td>
+          <td>12.886,00</td>
+          <td>12.929,40</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>6.828,51</td>
+          <td>7.037,04</td>
+          <td>7.069,68</td>
+          <td>6.944,16</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>4.742,25</td>
+          <td>4.974,42</td>
+          <td>4.965,95</td>
+          <td>4.826,35</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>3.730,15</td>
+          <td>3.866,06</td>
+          <td>3.877,52</td>
+          <td>3.762,99</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>3.390,87</td>
+          <td>3.517,46</td>
+          <td>3.521,86</td>
+          <td>3.370,96</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>3.107,36</td>
+          <td>3.283,39</td>
+          <td>3.296,42</td>
+          <td>3.088,10</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>2.898,41</td>
+          <td>3.053,14</td>
+          <td>3.068,17</td>
+          <td>2.855,26</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>2.703,51</td>
+          <td>2.940,53</td>
+          <td>2.938,19</td>
+          <td>2.726,62</td>
+        </tr>
+      </table>
+      <figcaption>
+        <figcaption>Tabla 2: Tablas 2 y 3: Tiempo mínimo de ejecución (ms) empleando de 1 a 8 hilos de CPU sin GPU.</figcaption>
+      </figcaption>
+    </figure>
+    <h3 id="loc-41">4.3. Ejecución solo en GPU</h3>
+    <p>Al ejecutar exclusivamente en la GPU integrada HD Graphics 630, los cuatro planificadores superan ampliamente la marca de los 8 hilos de CPU ( 2.700 ms):</p>
+    <figure class="thesis-figure">
+      <table>
+        <tr>
+          <td><strong>Pipeline (ms)</strong></td>
+          <td><strong>Flow Graph (ms)</strong></td>
+          <td><strong>oneAPI Graph (ms)</strong></td>
+          <td><strong>oneAPI Pipeline (ms)</strong></td>
+        </tr>
+        <tr>
+          <td>2.094,98</td>
+          <td>1.911,60</td>
+          <td>1.969,32</td>
+          <td>1.899,46</td>
+        </tr>
+      </table>
+      <figcaption>
+        <figcaption>Tabla 3: Tabla 4: Tiempo mínimo de ejecución (ms) empleando únicamente la GPU.</figcaption>
+      </figcaption>
+    </figure>
+    <h3 id="loc-42">4.4. Ejecución heterogénea en CPU y GPU</h3>
+    <p>En la ejecución cooperativa GPU + 1..8 hilos de CPU (Tabla 5), las soluciones <code>oneAPI</code> muestran un comportamiento más estable, alcanzando <code>oneAPI Graph</code> el mejor tiempo global con <strong>1.616,21 ms</strong> en GPU + 8 hilos de CPU (un speedup de  8× respecto al baseline de 1 hilo y  1,67× frente a 8 hilos CPU). Por el contrario, <code>Flow Graph</code> (<code>opencl_node</code>) sufre una degradación severa al llegar a 8 hilos de CPU (<strong>2.941,32 ms</strong>).</p>
+    <figure class="thesis-figure">
+      <table>
+        <tr>
+          <td><strong>Hilos CPU (+GPU)</strong></td>
+          <td><strong>Pipeline (ms)</strong></td>
+          <td><strong>Flow Graph (ms)</strong></td>
+          <td><strong>oneAPI Graph (ms)</strong></td>
+          <td><strong>oneAPI Pipeline (ms)</strong></td>
+        </tr>
+        <tr>
+          <td>1</td>
+          <td>1.792,38</td>
+          <td>1.746,04</td>
+          <td>1.705,43</td>
+          <td>1.725,45</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>2.106,03</td>
+          <td>2.048,18</td>
+          <td>1.739,69</td>
+          <td>2.058,58</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>1.855,18</td>
+          <td>2.051,83</td>
+          <td>1.946,54</td>
+          <td>1.972,96</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>1.983,72</td>
+          <td>1.603,59</td>
+          <td>1.969,35</td>
+          <td>1.897,20</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>1.858,11</td>
+          <td>1.883,63</td>
+          <td>1.882,55</td>
+          <td>1.993,28</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>1.843,66</td>
+          <td>1.620,09</td>
+          <td>1.753,63</td>
+          <td>1.870,53</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>1.708,29</td>
+          <td>1.609,92</td>
+          <td>1.764,32</td>
+          <td>1.815,46</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>1.888,14</td>
+          <td>2.941,32</td>
+          <td>1.616,21</td>
+          <td>1.815,99</td>
+        </tr>
+      </table>
+      <figcaption>
+        <figcaption>Tabla 4: Tabla 5: Tiempo mínimo de ejecución heterogénea (ms) en GPU + 1..8 hilos de CPU.</figcaption>
+      </figcaption>
+    </figure>
+    <figure class="thesis-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3ODAgMzQwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+DQogIDxyZWN0IHdpZHRoPSI3ODAiIGhlaWdodD0iMzQwIiByeD0iMTIiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2UyZThmMCIvPg0KICA8dGV4dCB4PSIzOTAuMCIgeT0iMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPkhldGVyb2dlbmVvdXMgRXhlY3V0aW9uIFRpbWUgKEdQVSArIDEuLjggQ1BVIFRocmVhZHMsIFRhYmxlIDUpPC90ZXh0Pg0KICA8dGV4dCB4PSIzOTAuMCIgeT0iNDQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0NzU1NjkiPkJhcm5lcy1IdXQgMTAwLDAwMCBib2RpZXMgb24gSW50ZWwgaTctNzcwMEhRICsgSEQgR3JhcGhpY3MgNjMwIChsb3dlciBpcyBiZXR0ZXIsIG1zKTwvdGV4dD4NCiAgPGxpbmUgeDE9IjcwIiB5MT0iMjcyLjIiIHgyPSI3NTAiIHkyPSIyNzIuMiIgc3Ryb2tlPSIjZTJlOGYwIiBzdHJva2Utd2lkdGg9IjEiLz4NCiAgPHRleHQgeD0iNjIiIHk9IjI3Ni4yIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj4xNTAwPC90ZXh0Pg0KICA8bGluZSB4MT0iNzAiIHkxPSIyMzMuOSIgeDI9Ijc1MCIgeTI9IjIzMy45IiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMSIvPg0KICA8dGV4dCB4PSI2MiIgeT0iMjM3LjkiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPjE4MDA8L3RleHQ+DQogIDxsaW5lIHgxPSI3MCIgeTE9IjE5NS42IiB4Mj0iNzUwIiB5Mj0iMTk1LjYiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxIi8+DQogIDx0ZXh0IHg9IjYyIiB5PSIxOTkuNiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+MjEwMDwvdGV4dD4NCiAgPGxpbmUgeDE9IjcwIiB5MT0iMTU3LjIiIHgyPSI3NTAiIHkyPSIxNTcuMiIgc3Ryb2tlPSIjZTJlOGYwIiBzdHJva2Utd2lkdGg9IjEiLz4NCiAgPHRleHQgeD0iNjIiIHk9IjE2MS4yIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj4yNDAwPC90ZXh0Pg0KICA8bGluZSB4MT0iNzAiIHkxPSIxMTguOSIgeDI9Ijc1MCIgeTI9IjExOC45IiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMSIvPg0KICA8dGV4dCB4PSI2MiIgeT0iMTIyLjkiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPjI3MDA8L3RleHQ+DQogIDxsaW5lIHgxPSI3MCIgeTE9IjgwLjYiIHgyPSI3NTAiIHkyPSI4MC42IiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMSIvPg0KICA8dGV4dCB4PSI2MiIgeT0iODQuNiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+MzAwMDwvdGV4dD4NCiAgPHRleHQgeD0iNzAuMCIgeT0iMzEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzM0MTU1Ij5HUFUrMUM8L3RleHQ+DQogIDx0ZXh0IHg9IjE2Ny4xIiB5PSIzMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzQxNTUiPkdQVSsyQzwvdGV4dD4NCiAgPHRleHQgeD0iMjY0LjMiIHk9IjMxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzNDE1NSI+R1BVKzNDPC90ZXh0Pg0KICA8dGV4dCB4PSIzNjEuNCIgeT0iMzEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzM0MTU1Ij5HUFUrNEM8L3RleHQ+DQogIDx0ZXh0IHg9IjQ1OC42IiB5PSIzMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzQxNTUiPkdQVSs1QzwvdGV4dD4NCiAgPHRleHQgeD0iNTU1LjciIHk9IjMxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzNDE1NSI+R1BVKzZDPC90ZXh0Pg0KICA8dGV4dCB4PSI2NTIuOSIgeT0iMzEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzM0MTU1Ij5HUFUrN0M8L3RleHQ+DQogIDx0ZXh0IHg9Ijc1MC4wIiB5PSIzMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzQxNTUiPkdQVSs4QzwvdGV4dD4NCiAgPHBvbHlsaW5lIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHBvaW50cz0iNzAuMCwyMzQuOSAxNjcuMSwxOTQuOCAyNjQuMywyMjYuOCAzNjEuNCwyMTAuNCA0NTguNiwyMjYuNSA1NTUuNywyMjguMyA2NTIuOSwyNDUuNiA3NTAuMCwyMjIuNiIvPg0KICA8Y2lyY2xlIGN4PSI3MC4wIiBjeT0iMjM0LjkiIHI9IjQiIGZpbGw9IiM2NDc0OGIiLz4NCiAgPGNpcmNsZSBjeD0iMTY3LjEiIGN5PSIxOTQuOCIgcj0iNCIgZmlsbD0iIzY0NzQ4YiIvPg0KICA8Y2lyY2xlIGN4PSIyNjQuMyIgY3k9IjIyNi44IiByPSI0IiBmaWxsPSIjNjQ3NDhiIi8+DQogIDxjaXJjbGUgY3g9IjM2MS40IiBjeT0iMjEwLjQiIHI9IjQiIGZpbGw9IiM2NDc0OGIiLz4NCiAgPGNpcmNsZSBjeD0iNDU4LjYiIGN5PSIyMjYuNSIgcj0iNCIgZmlsbD0iIzY0NzQ4YiIvPg0KICA8Y2lyY2xlIGN4PSI1NTUuNyIgY3k9IjIyOC4zIiByPSI0IiBmaWxsPSIjNjQ3NDhiIi8+DQogIDxjaXJjbGUgY3g9IjY1Mi45IiBjeT0iMjQ1LjYiIHI9IjQiIGZpbGw9IiM2NDc0OGIiLz4NCiAgPGNpcmNsZSBjeD0iNzUwLjAiIGN5PSIyMjIuNiIgcj0iNCIgZmlsbD0iIzY0NzQ4YiIvPg0KICA8cG9seWxpbmUgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGMyNjI2IiBzdHJva2Utd2lkdGg9IjIuNSIgcG9pbnRzPSI3MC4wLDI0MC44IDE2Ny4xLDIwMi4yIDI2NC4zLDIwMS43IDM2MS40LDI1OS4wIDQ1OC42LDIyMy4yIDU1NS43LDI1Ni45IDY1Mi45LDI1OC4yIDc1MC4wLDg4LjEiLz4NCiAgPGNpcmNsZSBjeD0iNzAuMCIgY3k9IjI0MC44IiByPSI0IiBmaWxsPSIjZGMyNjI2Ii8+DQogIDxjaXJjbGUgY3g9IjE2Ny4xIiBjeT0iMjAyLjIiIHI9IjQiIGZpbGw9IiNkYzI2MjYiLz4NCiAgPGNpcmNsZSBjeD0iMjY0LjMiIGN5PSIyMDEuNyIgcj0iNCIgZmlsbD0iI2RjMjYyNiIvPg0KICA8Y2lyY2xlIGN4PSIzNjEuNCIgY3k9IjI1OS4wIiByPSI0IiBmaWxsPSIjZGMyNjI2Ii8+DQogIDxjaXJjbGUgY3g9IjQ1OC42IiBjeT0iMjIzLjIiIHI9IjQiIGZpbGw9IiNkYzI2MjYiLz4NCiAgPGNpcmNsZSBjeD0iNTU1LjciIGN5PSIyNTYuOSIgcj0iNCIgZmlsbD0iI2RjMjYyNiIvPg0KICA8Y2lyY2xlIGN4PSI2NTIuOSIgY3k9IjI1OC4yIiByPSI0IiBmaWxsPSIjZGMyNjI2Ii8+DQogIDxjaXJjbGUgY3g9Ijc1MC4wIiBjeT0iODguMSIgcj0iNCIgZmlsbD0iI2RjMjYyNiIvPg0KICA8cG9seWxpbmUgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2Utd2lkdGg9IjIuNSIgcG9pbnRzPSI3MC4wLDI0Ni4wIDE2Ny4xLDI0MS42IDI2NC4zLDIxNS4yIDM2MS40LDIxMi4yIDQ1OC42LDIyMy4zIDU1NS43LDIzOS44IDY1Mi45LDIzOC40IDc1MC4wLDI1Ny40Ii8+DQogIDxjaXJjbGUgY3g9IjcwLjAiIGN5PSIyNDYuMCIgcj0iNCIgZmlsbD0iIzI1NjNlYiIvPg0KICA8Y2lyY2xlIGN4PSIxNjcuMSIgY3k9IjI0MS42IiByPSI0IiBmaWxsPSIjMjU2M2ViIi8+DQogIDxjaXJjbGUgY3g9IjI2NC4zIiBjeT0iMjE1LjIiIHI9IjQiIGZpbGw9IiMyNTYzZWIiLz4NCiAgPGNpcmNsZSBjeD0iMzYxLjQiIGN5PSIyMTIuMiIgcj0iNCIgZmlsbD0iIzI1NjNlYiIvPg0KICA8Y2lyY2xlIGN4PSI0NTguNiIgY3k9IjIyMy4zIiByPSI0IiBmaWxsPSIjMjU2M2ViIi8+DQogIDxjaXJjbGUgY3g9IjU1NS43IiBjeT0iMjM5LjgiIHI9IjQiIGZpbGw9IiMyNTYzZWIiLz4NCiAgPGNpcmNsZSBjeD0iNjUyLjkiIGN5PSIyMzguNCIgcj0iNCIgZmlsbD0iIzI1NjNlYiIvPg0KICA8Y2lyY2xlIGN4PSI3NTAuMCIgY3k9IjI1Ny40IiByPSI0IiBmaWxsPSIjMjU2M2ViIi8+DQogIDxwb2x5bGluZSBmaWxsPSJub25lIiBzdHJva2U9IiMwNTk2NjkiIHN0cm9rZS13aWR0aD0iMi41IiBwb2ludHM9IjcwLjAsMjQzLjQgMTY3LjEsMjAwLjggMjY0LjMsMjExLjggMzYxLjQsMjIxLjUgNDU4LjYsMjA5LjIgNTU1LjcsMjI0LjkgNjUyLjksMjMxLjkgNzUwLjAsMjMxLjgiLz4NCiAgPGNpcmNsZSBjeD0iNzAuMCIgY3k9IjI0My40IiByPSI0IiBmaWxsPSIjMDU5NjY5Ii8+DQogIDxjaXJjbGUgY3g9IjE2Ny4xIiBjeT0iMjAwLjgiIHI9IjQiIGZpbGw9IiMwNTk2NjkiLz4NCiAgPGNpcmNsZSBjeD0iMjY0LjMiIGN5PSIyMTEuOCIgcj0iNCIgZmlsbD0iIzA1OTY2OSIvPg0KICA8Y2lyY2xlIGN4PSIzNjEuNCIgY3k9IjIyMS41IiByPSI0IiBmaWxsPSIjMDU5NjY5Ii8+DQogIDxjaXJjbGUgY3g9IjQ1OC42IiBjeT0iMjA5LjIiIHI9IjQiIGZpbGw9IiMwNTk2NjkiLz4NCiAgPGNpcmNsZSBjeD0iNTU1LjciIGN5PSIyMjQuOSIgcj0iNCIgZmlsbD0iIzA1OTY2OSIvPg0KICA8Y2lyY2xlIGN4PSI2NTIuOSIgY3k9IjIzMS45IiByPSI0IiBmaWxsPSIjMDU5NjY5Ii8+DQogIDxjaXJjbGUgY3g9Ijc1MC4wIiBjeT0iMjMxLjgiIHI9IjQiIGZpbGw9IiMwNTk2NjkiLz4NCiAgPHRleHQgeD0iNzQyLjAiIHk9Ijc4LjEiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNkYzI2MjYiPjIsOTQxLjMyIG1zIChvcGVuY2xfbm9kZSBwb2xsaW5nIG92ZXJzdWJzY3JpcHRpb24pPC90ZXh0Pg0KICA8dGV4dCB4PSI3NDIuMCIgeT0iMjczLjQiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyNTYzZWIiPjEsNjE2LjIxIG1zIChvbmVBUEkgR3JhcGggYmVzdCk8L3RleHQ+DQogIDxyZWN0IHg9IjcwIiB5PSIzMjQiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzY0NzQ4YiIvPg0KICA8dGV4dCB4PSI4OCIgeT0iMzMwIiBmb250LXNpemU9IjExIiBmaWxsPSIjMWUyOTNiIj5QaXBlbGluZTwvdGV4dD4NCiAgPHJlY3QgeD0iMjQwIiB5PSIzMjQiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2RjMjYyNiIvPg0KICA8dGV4dCB4PSIyNTgiIHk9IjMzMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzFlMjkzYiI+RmxvdyBHcmFwaDwvdGV4dD4NCiAgPHJlY3QgeD0iNDEwIiB5PSIzMjQiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzI1NjNlYiIvPg0KICA8dGV4dCB4PSI0MjgiIHk9IjMzMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzFlMjkzYiI+b25lQVBJIEdyYXBoPC90ZXh0Pg0KICA8cmVjdCB4PSI1ODAiIHk9IjMyNCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjMDU5NjY5Ii8+DQogIDx0ZXh0IHg9IjU5OCIgeT0iMzMwIiBmb250LXNpemU9IjExIiBmaWxsPSIjMWUyOTNiIj5vbmVBUEkgUGlwZWxpbmU8L3RleHQ+DQo8L3N2Zz4=" width="780" height="340" style="display: block; width: 96%">
+      <figcaption>
+        <figcaption>Figura 7: Comparativa gráfica del rendimiento heterogéneo (GPU + 1..8 hilos CPU, Tabla 5).</figcaption>
+      </figcaption>
+    </figure>
+    <h3 id="loc-43">4.5. Diferencias clave entre Flow Graph y oneAPI</h3>
+    <p>¿Por qué <code>Flow Graph</code> con <code>opencl_node</code> cae bruscamente al alcanzar 8 hilos de CPU mientras <code>oneAPI Graph</code> obtiene su mejor marca? El análisis del número de solicitudes de <em>chunks</em> a LogFit revela la causa raíz: entre 0 y 7 hilos de CPU ambos se comportan de forma similar, pero al saturar los 8 hilos lógicos del sistema, la hebra interna del <code>opencl_node</code> deja de solicitar <em>chunks</em> en <code>Flow Graph</code>.</p>
+    <p>Esto ocurre porque la implementación interna de <code>opencl_node</code> emplea una <strong>espera activa (<em>polling / spinning</em>)</strong> para comprobar la finalización del <em>kernel</em> OpenCL, consumiendo prácticamente un núcleo lógico completo y generando <strong>oversubscription</strong> y cambios de contexto continuos frente a los 8 <em>workers</em> de CPU. Por el contrario, el modelo <code>oneAPI</code>/DPC++ realiza una <strong>espera pasiva bloqueante</strong> (<code>gpu_queue.wait()</code>), liberando la hebra del sistema operativo hasta que el acelerador concluye su ejecución.</p>
+    <h3 id="loc-44">4.6. Rendimientos entre los distintos schedulers</h3>
+    <p>El análisis del número de peticiones de <em>chunk</em> y su tamaño medio confirma la relación inversa entre sobrecarga de lanzamiento y granularidad del balanceo. Con 100.000 iteraciones frente a una GPU de 24 unidades de ejecución, la GPU procesa grandes bloques sin alcanzar saturación completa en todos los casos antes de agotar el espacio de iteraciones; asimismo, <code>oneAPI Pipeline</code> presenta ligeramente mayor sobrecarga de sincronización entre filtros que <code>oneAPI Graph</code>.</p>
+    <h3 id="loc-45">4.7. Complejidad ciclomática y esfuerzo de programación</h3>
+    <p>Para cuantificar la mejora en programabilidad utilizamos la herramienta C3MS [4] evaluando la <strong>Complejidad Ciclomática</strong> (número de caminos independientes) y el <strong>Esfuerzo de Programación de Halstead</strong> sobre los códigos de usuario (Tabla 6) y la propia librería (Tabla 7).</p>
+    <figure class="thesis-figure">
+      <table>
+        <tr>
+          <td><strong>Implementación (C3MS)</strong></td>
+          <td><strong>Esfuerzo de programación</strong></td>
+          <td><strong>Complejidad ciclomática</strong></td>
+        </tr>
+        <tr>
+          <td>Pipeline sin modificar (original)</td>
+          <td>5.704.702</td>
+          <td>117</td>
+        </tr>
+        <tr>
+          <td>Pipeline (refactorizado)</td>
+          <td>3.647.966</td>
+          <td>72</td>
+        </tr>
+        <tr>
+          <td>Flow Graph</td>
+          <td>3.498.900</td>
+          <td>64</td>
+        </tr>
+        <tr>
+          <td>oneAPI Pipeline</td>
+          <td>3.592.930</td>
+          <td>56</td>
+        </tr>
+        <tr>
+          <td>oneAPI Graph</td>
+          <td>3.201.406</td>
+          <td>57</td>
+        </tr>
+      </table>
+      <figcaption>
+        <figcaption>Tabla 5: Tabla 6: Complejidad ciclomática y esfuerzo de programación necesarios para usar los <em>templates</em>.</figcaption>
+      </figcaption>
+    </figure>
+    <figure class="thesis-figure">
+      <table>
+        <tr>
+          <td><strong>Métrica de librería (C3MS)</strong></td>
+          <td><strong>Esfuerzo de programación</strong></td>
+          <td><strong>Complejidad ciclomática</strong></td>
+        </tr>
+        <tr>
+          <td>Librería (<code>include</code>)</td>
+          <td>2.985.369</td>
+          <td>120</td>
+        </tr>
+        <tr>
+          <td>Librería (<code>include</code> y <code>lib</code>)</td>
+          <td>4.225.463</td>
+          <td>162</td>
+        </tr>
+        <tr>
+          <td>Librería original sin modificar</td>
+          <td>10.948.225</td>
+          <td>262</td>
+        </tr>
+      </table>
+      <figcaption>
+        <figcaption>Tabla 6: Tabla 7: Complejidad ciclomática y esfuerzo de programación de la librería.</figcaption>
+      </figcaption>
+    </figure>
+    <figure class="thesis-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3ODAgMjcwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+DQogIDxyZWN0IHdpZHRoPSI3ODAiIGhlaWdodD0iMjcwIiByeD0iMTIiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2UyZThmMCIvPg0KICA8dGV4dCB4PSIzOTAuMCIgeT0iMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlByb2dyYW1tYWJpbGl0eSBNZXRyaWNzIChDM01TOiBIYWxzdGVhZCBFZmZvcnQgJmFtcDsgQ3ljbG9tYXRpYyBDb21wbGV4aXR5LCBUYWJsZSA2KTwvdGV4dD4NCiAgPHRleHQgeD0iMTU1IiB5PSI3NCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzFlMjkzYiI+T3JpZ2luYWwgUGlwZWxpbmU8L3RleHQ+DQogIDxyZWN0IHg9IjE2NSIgeT0iNjIiIHdpZHRoPSIyNDcuMiIgaGVpZ2h0PSIxNiIgcng9IjQiIGZpbGw9IiM5NGEzYjgiLz4NCiAgPHRleHQgeD0iNDE5LjIiIHk9Ijc0IiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzM0MTU1Ij41LDcwNCw3MDI8L3RleHQ+DQogIDxyZWN0IHg9IjUyMCIgeT0iNjIiIHdpZHRoPSIxNjguNSIgaGVpZ2h0PSIxNiIgcng9IjQiIGZpbGw9IiM5NGEzYjgiIG9wYWNpdHk9IjAuODUiLz4NCiAgPHRleHQgeD0iNjk1LjUiIHk9Ijc0IiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzM0MTU1Ij5DQz0xMTc8L3RleHQ+DQogIDx0ZXh0IHg9IjE1NSIgeT0iMTEyIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMWUyOTNiIj5QaXBlbGluZSAoUmVmYWN0b3JlZCk8L3RleHQ+DQogIDxyZWN0IHg9IjE2NSIgeT0iMTAwIiB3aWR0aD0iMTU4LjEiIGhlaWdodD0iMTYiIHJ4PSI0IiBmaWxsPSIjNjQ3NDhiIi8+DQogIDx0ZXh0IHg9IjMzMC4xIiB5PSIxMTIiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMzMzQxNTUiPjMsNjQ3LDk2NjwvdGV4dD4NCiAgPHJlY3QgeD0iNTIwIiB5PSIxMDAiIHdpZHRoPSIxMDMuNyIgaGVpZ2h0PSIxNiIgcng9IjQiIGZpbGw9IiM2NDc0OGIiIG9wYWNpdHk9IjAuODUiLz4NCiAgPHRleHQgeD0iNjMwLjciIHk9IjExMiIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzMzNDE1NSI+Q0M9NzI8L3RleHQ+DQogIDx0ZXh0IHg9IjE1NSIgeT0iMTUwIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMWUyOTNiIj5vbmVBUEkgUGlwZWxpbmU8L3RleHQ+DQogIDxyZWN0IHg9IjE2NSIgeT0iMTM4IiB3aWR0aD0iMTU1LjciIGhlaWdodD0iMTYiIHJ4PSI0IiBmaWxsPSIjMDU5NjY5Ii8+DQogIDx0ZXh0IHg9IjMyNy43IiB5PSIxNTAiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMzMzQxNTUiPjMsNTkyLDkzMDwvdGV4dD4NCiAgPHJlY3QgeD0iNTIwIiB5PSIxMzgiIHdpZHRoPSI4MC42IiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iIzA1OTY2OSIgb3BhY2l0eT0iMC44NSIvPg0KICA8dGV4dCB4PSI2MDcuNiIgeT0iMTUwIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzM0MTU1Ij5DQz01NjwvdGV4dD4NCiAgPHRleHQgeD0iMTU1IiB5PSIxODgiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxZTI5M2IiPkZsb3cgR3JhcGg8L3RleHQ+DQogIDxyZWN0IHg9IjE2NSIgeT0iMTc2IiB3aWR0aD0iMTUxLjYiIGhlaWdodD0iMTYiIHJ4PSI0IiBmaWxsPSIjZGMyNjI2Ii8+DQogIDx0ZXh0IHg9IjMyMy42IiB5PSIxODgiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMzMzQxNTUiPjMsNDk4LDkwMDwvdGV4dD4NCiAgPHJlY3QgeD0iNTIwIiB5PSIxNzYiIHdpZHRoPSI5Mi4yIiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iI2RjMjYyNiIgb3BhY2l0eT0iMC44NSIvPg0KICA8dGV4dCB4PSI2MTkuMiIgeT0iMTg4IiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmaWxsPSIjMzM0MTU1Ij5DQz02NDwvdGV4dD4NCiAgPHRleHQgeD0iMTU1IiB5PSIyMjYiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxZTI5M2IiPm9uZUFQSSBHcmFwaDwvdGV4dD4NCiAgPHJlY3QgeD0iMTY1IiB5PSIyMTQiIHdpZHRoPSIxMzguNyIgaGVpZ2h0PSIxNiIgcng9IjQiIGZpbGw9IiMyNTYzZWIiLz4NCiAgPHRleHQgeD0iMzEwLjciIHk9IjIyNiIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZmlsbD0iIzMzNDE1NSI+MywyMDEsNDA2PC90ZXh0Pg0KICA8cmVjdCB4PSI1MjAiIHk9IjIxNCIgd2lkdGg9IjgyLjEiIGhlaWdodD0iMTYiIHJ4PSI0IiBmaWxsPSIjMjU2M2ViIiBvcGFjaXR5PSIwLjg1Ii8+DQogIDx0ZXh0IHg9IjYwOS4xIiB5PSIyMjYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZpbGw9IiMzMzQxNTUiPkNDPTU3PC90ZXh0Pg0KICA8dGV4dCB4PSIyODAiIHk9IjI1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzQ3NTU2OSI+SGFsc3RlYWQgUHJvZ3JhbW1pbmcgRWZmb3J0IChsb3dlciBpcyBiZXR0ZXIpPC90ZXh0Pg0KICA8dGV4dCB4PSI2MTAiIHk9IjI1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzQ3NTU2OSI+Q3ljbG9tYXRpYyBDb21wbGV4aXR5IChsb3dlciBpcyBiZXR0ZXIpPC90ZXh0Pg0KPC9zdmc+" width="780" height="270" style="display: block; width: 96%">
+      <figcaption>
+        <figcaption>Figura 8: Comparativa visual de esfuerzo de programación y complejidad ciclomática (C3MS, Tabla 6).</figcaption>
+      </figcaption>
+    </figure>
+    <p>Los resultados muestran una reducción de  43,9% en esfuerzo de programación y  51,3% en complejidad ciclomática para el usuario al pasar del <code>Pipeline</code> original (<code>5.704.702</code> / <code>117</code>) a <code>oneAPI Graph</code> (<code>3.201.406</code> / <code>57</code>), y una reducción de más del 61% en el esfuerzo de mantenimiento de la propia librería (<code>10.948.225</code> a <code>4.225.463</code>).</p>
+    <h2 id="loc-46">5. Conclusiones y Líneas Futuras</h2>
+    <h3 id="loc-47">5.1. Conclusiones sobre el proyecto</h3>
+    <p>Partiendo del <code>Heterogeneous Parallel_For</code> desarrollado por el Departamento de Arquitectura de Computadores de la Universidad de Málaga, hemos rediseñado e implementado una librería modular en C++ moderno capaz de soportar cuatro planificadores (<code>PipelineScheduler</code>, <code>GraphScheduler</code>, <code>OneApiScheduler</code> y <code>OnePipelineScheduler</code>) acoplados de forma agnóstica al motor de particionado <code>LogFitEngine</code>:</p>
+    <ul>
+      <li><strong>Desacoplamiento y mantenibilidad:</strong> Separar <code>IScheduler</code>, <code>IEngine</code> e <code>IBody</code> junto con <code>SchedulerFactory</code> (SFINAE) permite intercambiar planificadores y motores de particionado sin reescribir la lógica de negocio.</li>
+      <li><strong>Simplicidad con oneAPI y DPC++:</strong> La programación de fuente única y memoria compartida unificada (USM) elimina la necesidad de mantener ficheros <code>.cl</code> externos y permite reutilizar exactamente el mismo <code>IOneApiBody</code> tanto en <code>OneApiScheduler</code> como en <code>OnePipelineScheduler</code>.</li>
+      <li><strong>Rendimiento y diagnóstico de concurrencia:</strong> Cuantificamos cómo la espera pasiva de DPC++/SYCL evita la contención por <em>oversubscription</em> observada en <code>opencl_node</code> cuando todos los hilos lógicos de CPU están activos, logrando el mejor tiempo heterogéneo (<code>1.616,21 ms</code>).</li>
+      <li><strong>Código abierto:</strong> Toda la implementación se encuentra publicada en el repositorio <code>Logfit</code> [7].</li>
+    </ul>
+    <h3 id="loc-48">5.2. Líneas futuras</h3>
+    <h4 id="loc-49">5.2.1. Modularización e integración</h4>
+    <p>La arquitectura extensible facilita incorporar nuevos motores de planificación heredando de <code>IEngine</code> y evaluarlos frente a LogFit bajo cargas regulares e irregulares con mínimo código adicional.</p>
+    <h4 id="loc-50">5.2.2. Nuevos dispositivos</h4>
+    <p>A medida que aceleradores dedicados como FPGAs y NPUs se consolidan junto a las GPUs integradas, el soporte progresivo de <code>oneAPI</code>/SYCL permitirá que el <em>template</em> despache iteraciones hacia estos nuevos dispositivos de forma transparente.</p>
+    <h4 id="loc-51">5.2.3. Futuros estándares de C++</h4>
+    <p>La convergencia de DPC++, SYCL, fuente única y memoria unificada compartida representa la evolución natural hacia la integración del paralelismo heterogéneo en futuros estándares ISO de C++.</p>
+    <h2 id="loc-52">Referencias</h2>
+    <ol>
+      <li><em>C++ enable_if</em>. <code>https://en.cppreference.com/w/cpp/types/enable_if</code>. 2020.</li>
+      <li><em>Diagramas de clases online</em>. <code>https://yuml.me/</code>. 2021.</li>
+      <li><em>DPC++ SDK</em>. <code>https://spec.oneapi.com/versions/latest/elements/dpcpp/source/index.html</code>. Sep. 2020.</li>
+      <li>Carlos H. González y Basilio B. Fraguela. «A Generic Algorithm Template for Divide-and-Conquer in Multicore Systems». En: <em>12th IEEE International Conference on High Performance Computing and Communications (HPCC 2010)</em>, págs. 79–88, 2010.</li>
+      <li>David Kaeli et al. <em>Heterogeneous Computing with OpenCL 2.0</em>. 1.ª ed. Morgan Kaufmann, 2015. ISBN: 9780128014141.</li>
+      <li>Ray Lischner. <em>Exploring C++ 11</em>. 2.ª ed. Apress, 2013. ISBN: 9781430261940.</li>
+      <li><em>LogFit GitHub</em>. <code>https://github.com/TheUnixRoot/Logfit</code>. 2021.</li>
+      <li>Ángeles Navarro et al. «Heterogeneous <code>parallel_for</code> Template for CPU–GPU Chips». En: <em>International Journal of Parallel Programming</em>, ene. 2018.</li>
+      <li><em>oneAPI</em>. <code>https://software.intel.com/content/www/us/en/develop/tools/oneapi.html</code>. 2021.</li>
+      <li><em>oneTBB GitHub</em>. <code>https://github.com/01org/tbb/tree/tbb_2020</code>. 2020.</li>
+      <li><em>oneTBB SDK</em>. <code>https://spec.oneapi.com/versions/latest/elements/oneTBB/source/nested-index.html</code>. Sep. 2020.</li>
+      <li><em>OpenCL buffers</em>. <code>https://downloads.ti.com/mctools/esd/docs/opencl/memory/buffers.html</code>. Dic. 2019.</li>
+      <li><em>OpenCL node</em>. <code>https://software.intel.com/en-us/blogs/2015/12/09/opencl-node-overview</code>. 2015.</li>
+      <li>James Reinders et al. <em>Data Parallel C++. Mastering DPC++ for Programming of Heterogeneous Systems using C++ and SYCL</em>. 1.ª ed. Apress, 2021. ISBN: 9781484255735.</li>
+      <li><em>SYCL API</em>. <code>https://intel.github.io/llvm-docs/doxygen/group__sycl__api.html</code>. 2020.</li>
+      <li><em>SYCL especificación</em>. <code>https://www.khronos.org/registry/SYCL/specs/sycl-1.2.1.pdf</code>. Abr. 2020.</li>
+      <li>Michael Voss, Rafael Asenjo y James Reinders. <em>Pro TBB. C++ Parallel Programming with Threading Building Blocks</em>. 1.ª ed. Apress, 2019. ISBN: 9781484243978.</li>
+    </ol>
+  </body>
+</html>

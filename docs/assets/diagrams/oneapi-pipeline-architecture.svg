@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect width="720" height="230" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="360" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">OnePipelineScheduler: 2-Stage oneTBB Pipeline (SYCL + USM)</text>
+
+  <ellipse cx="135" cy="125" rx="85" ry="38" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="135" y="121" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">SerialFilter</text>
+  <text x="135" y="138" text-anchor="middle" font-size="11" fill="#dbeafe">Generates Bundles</text>
+
+  <ellipse cx="365" cy="125" rx="88" ry="38" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+  <text x="365" y="121" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">ParallelFilter</text>
+  <text x="365" y="138" text-anchor="middle" font-size="11" fill="#e0f2fe">Dispatches Workers</text>
+
+  <ellipse cx="600" cy="78" rx="75" ry="32" fill="#0f766e" stroke="#0d9488" stroke-width="2"/>
+  <text x="600" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">CPU Execution</text>
+
+  <ellipse cx="600" cy="172" rx="75" ry="32" fill="#4f46e5" stroke="#4338ca" stroke-width="2"/>
+  <text x="600" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">GPU Execution</text>
+
+  <line x1="220" y1="125" x2="275" y2="125" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="247" y="114" text-anchor="middle" font-size="11" font-family="monospace" fill="#334155">Bundle*</text>
+
+  <path d="M 445 110 L 524 85" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-dark)"/>
+  <path d="M 445 140 L 524 165" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-dark)"/>
+</svg>
