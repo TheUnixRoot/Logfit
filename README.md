@@ -11,7 +11,7 @@
 
 | Deliverable | Description | Location |
 |---|---|---|
-| **GitHub Pages Portfolio (EN)** | Interactive Systems Engineering portfolio with architecture walk-through, C++ snippets, interactive benchmark charts, and embedded Memoria tab | [`docs/index.html`](docs/index.html) · [Live Site](https://theunixroot.github.io/logfit/) |
+| **GitHub Pages Portfolio (EN)** | Interactive Systems Engineering portfolio with architecture walk-through, C++ snippets, interactive benchmark charts, and embedded Memoria tab | [`docs/index.html`](docs/index.html) · [Live Site](https://logfit.theunixroot.dev/) |
 | **Memoria — Typst Source (ES)** | Complete thesis authored in Typst (`0.15.0`) with dual-target PDF/HTML rules | [`docs/memoria/memoria.typ`](docs/memoria/memoria.typ) |
 | **Memoria — HTML Export (ES)** | Standalone semantic HTML compiled directly from Typst | [`docs/memoria/memoria.html`](docs/memoria/memoria.html) |
 | **Memoria — Markdown Export (ES)** | Clean GitHub-Flavored Markdown export of the entire thesis | [`docs/memoria/memoria.md`](docs/memoria/memoria.md) |
